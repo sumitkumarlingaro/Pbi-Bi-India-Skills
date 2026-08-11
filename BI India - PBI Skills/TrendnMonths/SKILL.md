@@ -36,15 +36,19 @@ at the high end). Reverse-engineered from a working reference project
 - An existing PBIP project (Report + SemanticModel folders, TMDL format) that
   opens in Power BI Desktop.
 - A calendar table already exists and is related (active relationship) to the
-  fact table on a date column. It exposes a chronological month-year label
+  fact table on a date column.It exposes a chronological month-year label
   column backed by a numeric sort column (e.g. `MonthYear` formatted `mmm-yy`,
   sorted by `yearMonthSort` = `YEAR([Date])*100 + MONTH([Date])`). If it doesn't
   expose that pair yet, add the two columns to the existing calendar table
   first — this skill only adds the *second* (previous-date) calendar table, not
-  the label columns on the first one.
+  the label columns on the first one. If the calendar table does not exist
+  then create one and add a relationship to the fact table after asking the user which
+  column to use for relationship. 
 - A KPI to trend: either an existing measure, or a fact table + numeric column
   to `SUM`.
 - A report page already exists to receive the two slicers and the chart.
+- The slicer for NMonths must refer the value column of the table and not the measure, the original trend measure
+  must refer the NMonths Value measure.
 
 ## Intake — ask the user first
 
