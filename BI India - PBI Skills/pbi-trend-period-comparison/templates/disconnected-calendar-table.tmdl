@@ -1,0 +1,68 @@
+table '<DISCONNECTED_CALENDAR_TABLE>'
+
+	column '<DATE_COLUMN>'
+		formatString: General Date
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: '<CALENDAR_TABLE>'[<DATE_COLUMN>]
+
+		annotation SummarizationSetBy = Automatic
+
+	column '<FISCAL_YEAR_COLUMN>'
+		formatString: 0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: '<CALENDAR_TABLE>'[<FISCAL_YEAR_COLUMN>]
+
+		annotation SummarizationSetBy = Automatic
+
+	column '<FISCAL_MONTH_NUMBER_COLUMN>'
+		formatString: 0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: '<CALENDAR_TABLE>'[<FISCAL_MONTH_NUMBER_COLUMN>]
+
+		annotation SummarizationSetBy = Automatic
+
+	column '<FISCAL_MONTH_COLUMN>'
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: '<CALENDAR_TABLE>'[<FISCAL_MONTH_COLUMN>]
+		sortByColumn: '<FISCAL_MONTH_NUMBER_COLUMN>'
+
+		annotation SummarizationSetBy = Automatic
+
+	column '<MONTH_INDEX_COLUMN>'
+		formatString: 0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: '<CALENDAR_TABLE>'[<MONTH_INDEX_COLUMN>]
+
+		annotation SummarizationSetBy = Automatic
+
+	column '<FISCAL_QUARTER_NUMBER_COLUMN>'
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: '<CALENDAR_TABLE>'[<FISCAL_QUARTER_NUMBER_COLUMN>]
+
+		annotation SummarizationSetBy = Automatic
+
+	column '<FISCAL_QUARTER_COLUMN>'
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: '<CALENDAR_TABLE>'[<FISCAL_QUARTER_COLUMN>]
+		sortByColumn: '<FISCAL_QUARTER_NUMBER_COLUMN>'
+
+		annotation SummarizationSetBy = Automatic
+
+	column '<QUARTER_INDEX_COLUMN>'
+		formatString: 0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: '<CALENDAR_TABLE>'[<QUARTER_INDEX_COLUMN>]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition '<DISCONNECTED_CALENDAR_TABLE>' = calculated
+		mode: import
+		source = '<CALENDAR_TABLE>'

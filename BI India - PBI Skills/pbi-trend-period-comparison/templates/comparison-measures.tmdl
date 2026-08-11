@@ -1,0 +1,171 @@
+	/// Re-plots the base measure on the disconnected calendar axis so the full trend stays visible while the slicer holds a single period.
+	measure '<TREND_LINE_MEASURE>' = ```
+			
+			var result =
+			CALCULATE(
+			    [<BASE_MEASURE>],
+			    FILTER(
+			        ALL('<CALENDAR_TABLE>'),
+			        '<CALENDAR_TABLE>'[<PERIOD_INDEX_COLUMN>] = SELECTEDVALUE('<DISCONNECTED_CALENDAR_TABLE>'[<PERIOD_INDEX_COLUMN>])
+			    )
+			)
+			
+			RETURN result
+			```
+		displayFolder: <DISPLAY_FOLDER>
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Horizontal line spanning only the window between the comparison period and the selected period; anchors the dynamic comparison label.
+	measure '<CONSTANT_LINE_MEASURE>' = ```
+			
+			var _currentPeriod = SELECTEDVALUE('<CALENDAR_TABLE>'[<PERIOD_INDEX_COLUMN>])
+			var _comparisonPeriod = _currentPeriod - <COMPARISON_OFFSET>
+			
+			var result =
+			IF(
+			    SELECTEDVALUE('<DISCONNECTED_CALENDAR_TABLE>'[<PERIOD_INDEX_COLUMN>]) >= _comparisonPeriod && SELECTEDVALUE('<DISCONNECTED_CALENDAR_TABLE>'[<PERIOD_INDEX_COLUMN>]) <= _currentPeriod,
+			    MAXX(
+			        FILTER(
+			            SUMMARIZE(
+			                ALL('<CALENDAR_TABLE>'),
+			                '<CALENDAR_TABLE>'[<PERIOD_INDEX_COLUMN>]
+			            ),
+			            '<CALENDAR_TABLE>'[<PERIOD_INDEX_COLUMN>] >= _comparisonPeriod && '<CALENDAR_TABLE>'[<PERIOD_INDEX_COLUMN>] <= _currentPeriod
+			        ),
+			        CALCULATE([<BASE_MEASURE>])
+			    ) * <HEADROOM_FACTOR>
+			)
+			
+			RETURN result
+			```
+		displayFolder: <DISPLAY_FOLDER>
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Error-bar upper bound; non-blank only at the selected period and the comparison period, producing the two vertical highlight bands.
+	measure '<UPPER_BOUND_MEASURE>' = ```
+			
+			var _currentPeriod = SELECTEDVALUE('<CALENDAR_TABLE>'[<PERIOD_INDEX_COLUMN>])
+			var _comparisonPeriod = _currentPeriod - <COMPARISON_OFFSET>
+			
+			var _windowMax =
+			MAXX(
+			    FILTER(
+			        SUMMARIZE(
+			            ALL('<CALENDAR_TABLE>'),
+			            '<CALENDAR_TABLE>'[<PERIOD_INDEX_COLUMN>]
+			        ),
+			        '<CALENDAR_TABLE>'[<PERIOD_INDEX_COLUMN>] >= _comparisonPeriod && '<CALENDAR_TABLE>'[<PERIOD_INDEX_COLUMN>] <= _currentPeriod
+			    ),
+			    CALCULATE([<BASE_MEASURE>])
+			)
+			
+			var result =
+			IF(
+			    SELECTEDVALUE('<DISCONNECTED_CALENDAR_TABLE>'[<PERIOD_INDEX_COLUMN>]) = _currentPeriod || SELECTEDVALUE('<DISCONNECTED_CALENDAR_TABLE>'[<PERIOD_INDEX_COLUMN>]) = _comparisonPeriod,
+			    _windowMax * <HEADROOM_FACTOR>
+			)
+			
+			RETURN result
+			```
+		displayFolder: <DISPLAY_FOLDER>
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Dynamic data label: shows the change vs the comparison period, only at the selected period on the axis.
+	measure '<LABEL_MEASURE>' = ```
+			
+			var _currentPeriodValue =
+			CALCULATE(
+			    [<BASE_MEASURE>],
+			    FILTER(
+			        ALL('<CALENDAR_TABLE>'),
+			        '<CALENDAR_TABLE>'[<PERIOD_INDEX_COLUMN>] = SELECTEDVALUE('<DISCONNECTED_CALENDAR_TABLE>'[<PERIOD_INDEX_COLUMN>])
+			    )
+			)
+			
+			var _comparisonPeriodValue =
+			CALCULATE(
+			    [<BASE_MEASURE>],
+			    FILTER(
+			        ALL('<CALENDAR_TABLE>'),
+			        '<CALENDAR_TABLE>'[<PERIOD_INDEX_COLUMN>] = SELECTEDVALUE('<DISCONNECTED_CALENDAR_TABLE>'[<PERIOD_INDEX_COLUMN>]) - <COMPARISON_OFFSET>
+			    )
+			)
+			
+			var difference =
+			DIVIDE(
+			    _currentPeriodValue - _comparisonPeriodValue,
+			    _comparisonPeriodValue
+			)
+			
+			var result =
+			IF(
+			    SELECTEDVALUE('<DISCONNECTED_CALENDAR_TABLE>'[<PERIOD_INDEX_COLUMN>]) = SELECTEDVALUE('<CALENDAR_TABLE>'[<PERIOD_INDEX_COLUMN>]),
+			    SWITCH(
+			        TRUE(),
+			        difference < 0, "▼ " & FORMAT(difference, "0.0%"),
+			        difference > 0, "▲ " & FORMAT(difference, "0.0%")
+			    )
+			)
+			
+			RETURN result
+			```
+		displayFolder: <DISPLAY_FOLDER>
+
+	/// Conditional color for the dynamic label: one color for growth, another for decline.
+	measure '<LABEL_COLOR_MEASURE>' = ```
+			
+			var _currentPeriodValue =
+			CALCULATE(
+			    [<BASE_MEASURE>],
+			    FILTER(
+			        ALL('<CALENDAR_TABLE>'),
+			        '<CALENDAR_TABLE>'[<PERIOD_INDEX_COLUMN>] = SELECTEDVALUE('<DISCONNECTED_CALENDAR_TABLE>'[<PERIOD_INDEX_COLUMN>])
+			    )
+			)
+			
+			var _comparisonPeriodValue =
+			CALCULATE(
+			    [<BASE_MEASURE>],
+			    FILTER(
+			        ALL('<CALENDAR_TABLE>'),
+			        '<CALENDAR_TABLE>'[<PERIOD_INDEX_COLUMN>] = SELECTEDVALUE('<DISCONNECTED_CALENDAR_TABLE>'[<PERIOD_INDEX_COLUMN>]) - <COMPARISON_OFFSET>
+			    )
+			)
+			
+			var difference =
+			DIVIDE(
+			    _currentPeriodValue - _comparisonPeriodValue,
+			    _comparisonPeriodValue
+			)
+			
+			var result =
+			IF(
+			    SELECTEDVALUE('<DISCONNECTED_CALENDAR_TABLE>'[<PERIOD_INDEX_COLUMN>]) = SELECTEDVALUE('<CALENDAR_TABLE>'[<PERIOD_INDEX_COLUMN>]),
+			    SWITCH(
+			        TRUE(),
+			        difference < 0, "<NEGATIVE_LABEL_COLOR>",
+			        difference > 0, "<POSITIVE_LABEL_COLOR>"
+			    )
+			)
+			
+			RETURN result
+			```
+		displayFolder: <DISPLAY_FOLDER>
+
+	/// Value-axis start so the trend variation stays readable instead of starting at zero.
+	measure '<AXIS_MIN_MEASURE>' = ```
+			
+			MINX(
+			    SUMMARIZE(
+			        ALL('<CALENDAR_TABLE>'),
+			        '<CALENDAR_TABLE>'[<PERIOD_INDEX_COLUMN>]
+			    ),
+			    CALCULATE([<BASE_MEASURE>])
+			)
+			```
+		displayFolder: <DISPLAY_FOLDER>
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}

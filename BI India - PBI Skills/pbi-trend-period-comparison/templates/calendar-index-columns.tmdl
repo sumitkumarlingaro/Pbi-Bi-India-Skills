@@ -1,0 +1,29 @@
+	/// Sequential index across the whole calendar, one value per month. Required for monthly comparison modes.
+	column '<MONTH_INDEX_COLUMN>' = ```
+			
+			RANKX(
+			    '<CALENDAR_TABLE>',
+			    ('<CALENDAR_TABLE>'[<FISCAL_YEAR_COLUMN>] * 100 + '<CALENDAR_TABLE>'[<FISCAL_MONTH_NUMBER_COLUMN>]),,
+			    ASC,
+			    Dense
+			)
+			```
+		formatString: 0
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Sequential index across the whole calendar, one value per quarter. Required for quarterly comparison modes.
+	column '<QUARTER_INDEX_COLUMN>' = ```
+			
+			RANKX(
+			    '<CALENDAR_TABLE>',
+			    ('<CALENDAR_TABLE>'[<FISCAL_YEAR_COLUMN>] * 10 + VALUE('<CALENDAR_TABLE>'[<FISCAL_QUARTER_NUMBER_COLUMN>])),,
+			    ASC,
+			    Dense
+			)
+			```
+		formatString: 0
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
