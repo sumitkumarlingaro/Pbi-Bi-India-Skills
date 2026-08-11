@@ -1,0 +1,113 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
+  "name": "<LINE_CHART_VISUAL_ID>",
+  "position": {
+    "x": <LINE_CHART_X>,
+    "y": <LINE_CHART_Y>,
+    "z": <LINE_CHART_Z>,
+    "height": <LINE_CHART_HEIGHT>,
+    "width": <LINE_CHART_WIDTH>,
+    "tabOrder": <LINE_CHART_TAB_ORDER>
+  },
+  "visual": {
+    "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": { "SourceRef": { "Entity": "<PREVIOUS_CALENDAR_TABLE>" } },
+                  "Property": "<MONTHYEAR_COLUMN>"
+                }
+              },
+              "queryRef": "<PREVIOUS_CALENDAR_TABLE>.<MONTHYEAR_COLUMN>",
+              "nativeQueryRef": "<MONTHYEAR_COLUMN>",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": { "SourceRef": { "Entity": "<MEASURES_HOME_TABLE>" } },
+                  "Property": "<TREND_MEASURE>"
+                }
+              },
+              "queryRef": "<MEASURES_HOME_TABLE>.<TREND_MEASURE>",
+              "nativeQueryRef": "<TREND_MEASURE>"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "title": [
+        { "properties": { "text": { "expr": { "Literal": { "Value": "'<CHART_TITLE>'" } } } } }
+      ],
+      "lineStyles": [
+        {
+          "properties": {
+            "showMarker": { "expr": { "Literal": { "Value": "false" } } }
+          }
+        },
+        {
+          "properties": {
+            "strokeColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "FillRule": {
+                      "Input": {
+                        "Measure": {
+                          "Expression": { "SourceRef": { "Entity": "<MEASURES_HOME_TABLE>" } },
+                          "Property": "<TREND_MEASURE>"
+                        }
+                      },
+                      "FillRule": {
+                        "linearGradient2": {
+                          "min": { "color": { "Literal": { "Value": "'<GRADIENT_MIN_COLOR>'" } } },
+                          "max": { "color": { "Literal": { "Value": "'<GRADIENT_MAX_COLOR>'" } } },
+                          "nullColoringStrategy": { "strategy": { "Literal": { "Value": "'asZero'" } } }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": { "data": [ { "roles": [ "Category" ] } ] }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "<LINE_CHART_CATEGORY_FILTER_ID>",
+        "field": {
+          "Column": {
+            "Expression": { "SourceRef": { "Entity": "<PREVIOUS_CALENDAR_TABLE>" } },
+            "Property": "<MONTHYEAR_COLUMN>"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "<LINE_CHART_MEASURE_FILTER_ID>",
+        "field": {
+          "Measure": {
+            "Expression": { "SourceRef": { "Entity": "<MEASURES_HOME_TABLE>" } },
+            "Property": "<TREND_MEASURE>"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

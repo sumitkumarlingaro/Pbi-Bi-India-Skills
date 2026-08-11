@@ -1,0 +1,78 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
+  "name": "<PERIOD_SLICER_VISUAL_ID>",
+  "position": {
+    "x": <PERIOD_SLICER_X>,
+    "y": <PERIOD_SLICER_Y>,
+    "z": <PERIOD_SLICER_Z>,
+    "height": <PERIOD_SLICER_HEIGHT>,
+    "width": <PERIOD_SLICER_WIDTH>,
+    "tabOrder": <PERIOD_SLICER_TAB_ORDER>
+  },
+  "visual": {
+    "visualType": "slicer",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": { "SourceRef": { "Entity": "<CALENDAR_TABLE>" } },
+                  "Property": "<MONTHYEAR_COLUMN>"
+                }
+              },
+              "queryRef": "<CALENDAR_TABLE>.<MONTHYEAR_COLUMN>",
+              "nativeQueryRef": "<MONTHYEAR_COLUMN>",
+              "active": true
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "data": [
+        { "properties": { "mode": { "expr": { "Literal": { "Value": "'Dropdown'" } } } } }
+      ],
+      "general": [
+        {
+          "properties": {
+            "filter": {
+              "filter": {
+                "Version": 2,
+                "From": [ { "Name": "c", "Entity": "<CALENDAR_TABLE>", "Type": 0 } ],
+                "Where": [
+                  {
+                    "Condition": {
+                      "In": {
+                        "Expressions": [
+                          { "Column": { "Expression": { "SourceRef": { "Source": "c" } }, "Property": "<MONTHYEAR_COLUMN>" } }
+                        ],
+                        "Values": [ [ { "Literal": { "Value": "'<DEFAULT_PERIOD_LABEL>'" } } ] ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "<PERIOD_SLICER_FILTER_ID>",
+        "field": {
+          "Column": {
+            "Expression": { "SourceRef": { "Entity": "<CALENDAR_TABLE>" } },
+            "Property": "<MONTHYEAR_COLUMN>"
+          }
+        },
+        "type": "Categorical"
+      }
+    ]
+  }
+}

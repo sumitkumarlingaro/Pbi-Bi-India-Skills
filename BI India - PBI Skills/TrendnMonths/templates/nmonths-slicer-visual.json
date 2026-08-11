@@ -1,0 +1,77 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
+  "name": "<NMONTHS_SLICER_VISUAL_ID>",
+  "position": {
+    "x": <NMONTHS_SLICER_X>,
+    "y": <NMONTHS_SLICER_Y>,
+    "z": <NMONTHS_SLICER_Z>,
+    "height": <NMONTHS_SLICER_HEIGHT>,
+    "width": <NMONTHS_SLICER_WIDTH>,
+    "tabOrder": <NMONTHS_SLICER_TAB_ORDER>
+  },
+  "visual": {
+    "visualType": "slicer",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": { "SourceRef": { "Entity": "<PARAMETER_TABLE>" } },
+                  "Property": "<PARAMETER_COLUMN>"
+                }
+              },
+              "queryRef": "<PARAMETER_TABLE>.<PARAMETER_COLUMN>",
+              "nativeQueryRef": "<PARAMETER_COLUMN>",
+              "active": true
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "data": [
+        { "properties": { "numericStart": { "expr": { "Literal": { "Value": "<DEFAULT_N>D" } } } } }
+      ],
+      "general": [
+        {
+          "properties": {
+            "filter": {
+              "filter": {
+                "Version": 2,
+                "From": [ { "Name": "n", "Entity": "<PARAMETER_TABLE>", "Type": 0 } ],
+                "Where": [
+                  {
+                    "Condition": {
+                      "Comparison": {
+                        "ComparisonKind": 0,
+                        "Left": { "Column": { "Expression": { "SourceRef": { "Source": "n" } }, "Property": "<PARAMETER_COLUMN>" } },
+                        "Right": { "Literal": { "Value": "<DEFAULT_N>D" } }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "<NMONTHS_SLICER_FILTER_ID>",
+        "field": {
+          "Column": {
+            "Expression": { "SourceRef": { "Entity": "<PARAMETER_TABLE>" } },
+            "Property": "<PARAMETER_COLUMN>"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

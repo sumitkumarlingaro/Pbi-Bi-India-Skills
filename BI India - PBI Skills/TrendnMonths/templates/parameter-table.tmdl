@@ -1,0 +1,20 @@
+table '<PARAMETER_TABLE>'
+	lineageTag: <LT_PARAMETER_TABLE>
+
+	column '<PARAMETER_COLUMN>'
+		dataType: int64
+		formatString: 0
+		lineageTag: <LT_PARAMETER_COLUMN>
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Value]
+
+		annotation SummarizationSetBy = User
+
+	measure '<PARAMETER_VALUE_MEASURE>' = SELECTEDVALUE('<PARAMETER_TABLE>'[<PARAMETER_COLUMN>])
+		formatString: 0
+		lineageTag: <LT_PARAMETER_VALUE_MEASURE>
+
+	partition '<PARAMETER_TABLE>' = calculated
+		mode: import
+		source = GENERATESERIES(0, <PARAMETER_MAX>, 1)
