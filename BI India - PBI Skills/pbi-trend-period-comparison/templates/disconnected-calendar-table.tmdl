@@ -4,7 +4,7 @@ table '<DISCONNECTED_CALENDAR_TABLE>'
 		formatString: General Date
 		summarizeBy: none
 		isNameInferred
-		sourceColumn: '<CALENDAR_TABLE>'[<DATE_COLUMN>]
+		sourceColumn: <CALENDAR_TABLE>[<DATE_COLUMN>]
 
 		annotation SummarizationSetBy = Automatic
 
@@ -12,7 +12,7 @@ table '<DISCONNECTED_CALENDAR_TABLE>'
 		formatString: 0
 		summarizeBy: none
 		isNameInferred
-		sourceColumn: '<CALENDAR_TABLE>'[<FISCAL_YEAR_COLUMN>]
+		sourceColumn: <CALENDAR_TABLE>[<FISCAL_YEAR_COLUMN>]
 
 		annotation SummarizationSetBy = Automatic
 
@@ -20,14 +20,14 @@ table '<DISCONNECTED_CALENDAR_TABLE>'
 		formatString: 0
 		summarizeBy: none
 		isNameInferred
-		sourceColumn: '<CALENDAR_TABLE>'[<FISCAL_MONTH_NUMBER_COLUMN>]
+		sourceColumn: <CALENDAR_TABLE>[<FISCAL_MONTH_NUMBER_COLUMN>]
 
 		annotation SummarizationSetBy = Automatic
 
 	column '<FISCAL_MONTH_COLUMN>'
 		summarizeBy: none
 		isNameInferred
-		sourceColumn: '<CALENDAR_TABLE>'[<FISCAL_MONTH_COLUMN>]
+		sourceColumn: <CALENDAR_TABLE>[<FISCAL_MONTH_COLUMN>]
 		sortByColumn: '<FISCAL_MONTH_NUMBER_COLUMN>'
 
 		annotation SummarizationSetBy = Automatic
@@ -36,21 +36,21 @@ table '<DISCONNECTED_CALENDAR_TABLE>'
 		formatString: 0
 		summarizeBy: none
 		isNameInferred
-		sourceColumn: '<CALENDAR_TABLE>'[<MONTH_INDEX_COLUMN>]
+		sourceColumn: <CALENDAR_TABLE>[<MONTH_INDEX_COLUMN>]
 
 		annotation SummarizationSetBy = Automatic
 
 	column '<FISCAL_QUARTER_NUMBER_COLUMN>'
 		summarizeBy: none
 		isNameInferred
-		sourceColumn: '<CALENDAR_TABLE>'[<FISCAL_QUARTER_NUMBER_COLUMN>]
+		sourceColumn: <CALENDAR_TABLE>[<FISCAL_QUARTER_NUMBER_COLUMN>]
 
 		annotation SummarizationSetBy = Automatic
 
 	column '<FISCAL_QUARTER_COLUMN>'
 		summarizeBy: none
 		isNameInferred
-		sourceColumn: '<CALENDAR_TABLE>'[<FISCAL_QUARTER_COLUMN>]
+		sourceColumn: <CALENDAR_TABLE>[<FISCAL_QUARTER_COLUMN>]
 		sortByColumn: '<FISCAL_QUARTER_NUMBER_COLUMN>'
 
 		annotation SummarizationSetBy = Automatic
@@ -59,7 +59,7 @@ table '<DISCONNECTED_CALENDAR_TABLE>'
 		formatString: 0
 		summarizeBy: none
 		isNameInferred
-		sourceColumn: '<CALENDAR_TABLE>'[<QUARTER_INDEX_COLUMN>]
+		sourceColumn: <CALENDAR_TABLE>[<QUARTER_INDEX_COLUMN>]
 
 		annotation SummarizationSetBy = Automatic
 

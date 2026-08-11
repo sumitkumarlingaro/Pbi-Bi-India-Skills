@@ -33,7 +33,15 @@
 			            ),
 			            '<CALENDAR_TABLE>'[<PERIOD_INDEX_COLUMN>] >= _comparisonPeriod && '<CALENDAR_TABLE>'[<PERIOD_INDEX_COLUMN>] <= _currentPeriod
 			        ),
-			        CALCULATE([<BASE_MEASURE>])
+			        VAR _periodIndex = '<CALENDAR_TABLE>'[<PERIOD_INDEX_COLUMN>]
+			        RETURN
+			            CALCULATE(
+			                [<BASE_MEASURE>],
+			                FILTER(
+			                    ALL('<CALENDAR_TABLE>'),
+			                    '<CALENDAR_TABLE>'[<PERIOD_INDEX_COLUMN>] = _periodIndex
+			                )
+			            )
 			    ) * <HEADROOM_FACTOR>
 			)
 			
@@ -58,7 +66,15 @@
 			        ),
 			        '<CALENDAR_TABLE>'[<PERIOD_INDEX_COLUMN>] >= _comparisonPeriod && '<CALENDAR_TABLE>'[<PERIOD_INDEX_COLUMN>] <= _currentPeriod
 			    ),
-			    CALCULATE([<BASE_MEASURE>])
+			    VAR _periodIndex = '<CALENDAR_TABLE>'[<PERIOD_INDEX_COLUMN>]
+			    RETURN
+			        CALCULATE(
+			            [<BASE_MEASURE>],
+			            FILTER(
+			                ALL('<CALENDAR_TABLE>'),
+			                '<CALENDAR_TABLE>'[<PERIOD_INDEX_COLUMN>] = _periodIndex
+			            )
+			        )
 			)
 			
 			var result =
@@ -163,7 +179,15 @@
 			        ALL('<CALENDAR_TABLE>'),
 			        '<CALENDAR_TABLE>'[<PERIOD_INDEX_COLUMN>]
 			    ),
-			    CALCULATE([<BASE_MEASURE>])
+			    VAR _periodIndex = '<CALENDAR_TABLE>'[<PERIOD_INDEX_COLUMN>]
+			    RETURN
+			        CALCULATE(
+			            [<BASE_MEASURE>],
+			            FILTER(
+			                ALL('<CALENDAR_TABLE>'),
+			                '<CALENDAR_TABLE>'[<PERIOD_INDEX_COLUMN>] = _periodIndex
+			            )
+			        )
 			)
 			```
 		displayFolder: <DISPLAY_FOLDER>
