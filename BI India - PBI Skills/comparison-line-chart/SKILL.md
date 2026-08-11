@@ -28,7 +28,7 @@ Add a slicer-driven year-over-year comparison line chart to a Power BI project (
 | `<QUARTER_SORT_COLUMN>` | Hidden fiscal quarter sort column | fiscal_quarter Sorter |
 | `<MEASURE_TABLE>` | Name of the dedicated measure table | Calculations |
 | `<BASE_MEASURE>` | Current-year measure plotted as the line | States EV Penetration Rate |
-| `<BASE_MEASURE_DAX>` | DAX expression of the base measure | DIVIDE(SUM(Sales_State[electric_vehicles_sold]), SUM(Sales_State[total_vehicles_sold])) |
+| `<BASE_MEASURE_DAX>` | DAX expression of the base measure | DIVIDE(SUM('Sales_State'[electric_vehicles_sold]), SUM('Sales_State'[total_vehicles_sold])) |
 | `<BASE_MEASURE_FORMAT>` | Format string of base and PY measures | 0.0%;-0.0%;0.0% |
 | `<PY_MEASURE>` | Previous-year value of the base measure | States EV Penetration Rate Prev Year |
 | `<HIGHER_MEASURE>` | PY value shown only when current year is higher | EV Penetration Higher than PY |
@@ -85,6 +85,17 @@ Add a slicer-driven year-over-year comparison line chart to a Power BI project (
 
 All GUID tokens must be unique, freshly generated GUIDs. All 20-hex-character name tokens must be unique, freshly generated lowercase hexadecimal strings.
 
+## Substitution Rules (mandatory — prevents DAX/TMDL syntax errors)
+
+1. **Never guess table or column names.** Before substituting `<FACT_TABLE>`, `<FACT_DATE_COLUMN>`, `<CATEGORY_TABLE>`, or `<CATEGORY_COLUMN>`, open the existing table's `.tmdl` file under `<ReportName>.SemanticModel/definition/tables/` and copy the name exactly as it appears in the `table` and `column` declarations. Do not use placeholder names such as `Dataset`, `Table`, or a name inferred from the file name — a mismatch produces errors like *"The syntax for 'Dataset' is incorrect"* or *"Cannot find table"*.
+2. **Table references in DAX are pre-quoted in the templates** (e.g. `MIN('<FACT_TABLE>'[<FACT_DATE_COLUMN>])`). Keep the single quotes when substituting — quoted table names are always valid in DAX, including names with spaces, leading digits, or reserved words. Never remove them, and never add nested quotes if the token value already came quoted.
+3. **Column references in DAX stay inside square brackets** (`[column name]`) and need no extra quoting, even with spaces.
+4. **User-supplied DAX** (`<BASE_MEASURE_DAX>`, `<CALENDAR_END_DATE_DAX>`, tooltip measures) must follow the same rule: wrap every table name in single quotes before writing it into a template.
+5. **TMDL object declarations and references are pre-quoted in the templates** (`table '<CALENDAR_TABLE>'`, `partition '<CALENDAR_TABLE>' = calculated`, `ref table '<FACT_TABLE>'`, `fromColumn: '<FACT_TABLE>'.'<FACT_DATE_COLUMN>'`, `sortByColumn: '<MONTH_SORT_COLUMN>'`). Keep these quotes for the same reason. If a substituted name itself contains a single quote, escape it by doubling it (`''`) in TMDL and DAX.
+6. **Do not quote names inside report JSON** — visual `Entity`/`Property` values are plain JSON strings (e.g. `"Entity": "<CALENDAR_TABLE>"`), never `'<CALENDAR_TABLE>'`.
+7. **Preserve template indentation exactly.** TMDL is whitespace-sensitive: multi-line DAX expressions after `=` must keep their tab indentation and the triple-backtick blocks must stay intact, otherwise lines are merged and the expression fails to parse (e.g. `...MIN('X'[Date])VAR _endDate...`).
+8. After substitution, scan every generated file for a leftover `<` token; none may remain.
+
 ## Ordered File Map
 
 Apply the templates in this order. Target paths are relative to the PBIP project root; `<ReportName>` is the existing report/semantic-model folder prefix.
@@ -102,9 +113,10 @@ Apply the templates in this order. Target paths are relative to the PBIP project
 ## Validation
 
 1. Open the .pbip file in Power BI Desktop; the project must load with no TMDL parse errors and no report definition errors.
-2. Model view: `<CALENDAR_TABLE>` exists with Date, `<YEAR_COLUMN>`, `<MONTH_COLUMN>` (sorted by `<MONTH_SORT_COLUMN>`), and `<QUARTER_COLUMN>` (sorted by `<QUARTER_SORT_COLUMN>`); a single active one-to-many relationship joins `<CALENDAR_TABLE>` Date to `<FACT_TABLE>` `<FACT_DATE_COLUMN>`.
-3. `<MEASURE_TABLE>` shows the four measures; evaluating `<PY_MEASURE>` for a selected year equals `<BASE_MEASURE>` evaluated for the prior year, and exactly one of `<HIGHER_MEASURE>` or `<LOWER_MEASURE>` is non-blank per month.
-4. Report page: the year slicer is a dropdown with `<DEFAULT_YEAR>` selected; changing the year re-renders the chart with no interaction errors.
-5. Line chart: one continuous line for `<BASE_MEASURE>`; previous-year values appear only as markers (no connecting line) colored `<HIGHER_COLOR>` when below the line and `<LOWER_COLOR>` when above it; vertical error bars connect each marker to the current-year line; data labels for the marker series render under (higher) and above (lower) the markers with matching background colors.
-6. Selecting the earliest available year blanks the previous-year markers without errors.
-7. If the category slicer was added, changing category updates both the line and markers consistently.
+2. Every table name referenced in generated DAX and TMDL matches an actual `table` declaration in the semantic model (no invented names like `Dataset`), and all DAX table references are single-quoted.
+3. Model view: `<CALENDAR_TABLE>` exists with Date, `<YEAR_COLUMN>`, `<MONTH_COLUMN>` (sorted by `<MONTH_SORT_COLUMN>`), and `<QUARTER_COLUMN>` (sorted by `<QUARTER_SORT_COLUMN>`); a single active one-to-many relationship joins `<CALENDAR_TABLE>` Date to `<FACT_TABLE>` `<FACT_DATE_COLUMN>`.
+4. `<MEASURE_TABLE>` shows the four measures; evaluating `<PY_MEASURE>` for a selected year equals `<BASE_MEASURE>` evaluated for the prior year, and exactly one of `<HIGHER_MEASURE>` or `<LOWER_MEASURE>` is non-blank per month.
+5. Report page: the year slicer is a dropdown with `<DEFAULT_YEAR>` selected; changing the year re-renders the chart with no interaction errors.
+6. Line chart: one continuous line for `<BASE_MEASURE>`; previous-year values appear only as markers (no connecting line) colored `<HIGHER_COLOR>` when below the line and `<LOWER_COLOR>` when above it; vertical error bars connect each marker to the current-year line; data labels for the marker series render under (higher) and above (lower) the markers with matching background colors.
+7. Selecting the earliest available year blanks the previous-year markers without errors.
+8. If the category slicer was added, changing category updates both the line and markers consistently.

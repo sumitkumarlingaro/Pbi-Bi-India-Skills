@@ -1,4 +1,4 @@
-table <MEASURE_TABLE>
+table '<MEASURE_TABLE>'
 	lineageTag: <LT_MEASURE_TABLE>
 
 	measure '<BASE_MEASURE>' =
@@ -13,8 +13,8 @@ table <MEASURE_TABLE>
 			CALCULATE(
 			    [<BASE_MEASURE>],
 			    FILTER(
-			        ALL(<CALENDAR_TABLE>[<YEAR_COLUMN>]),
-			        <CALENDAR_TABLE>[<YEAR_COLUMN>] = SELECTEDVALUE(<CALENDAR_TABLE>[<YEAR_COLUMN>]) - 1
+			        ALL('<CALENDAR_TABLE>'[<YEAR_COLUMN>]),
+			        '<CALENDAR_TABLE>'[<YEAR_COLUMN>] = SELECTEDVALUE('<CALENDAR_TABLE>'[<YEAR_COLUMN>]) - 1
 			    )
 			)
 		formatString: <BASE_MEASURE_FORMAT>
@@ -52,7 +52,7 @@ table <MEASURE_TABLE>
 
 		annotation SummarizationSetBy = Automatic
 
-	partition <MEASURE_TABLE> = m
+	partition '<MEASURE_TABLE>' = m
 		mode: import
 		source =
 				let

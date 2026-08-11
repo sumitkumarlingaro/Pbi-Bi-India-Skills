@@ -1,4 +1,4 @@
-table <CALENDAR_TABLE>
+table '<CALENDAR_TABLE>'
 	lineageTag: <LT_CALENDAR_TABLE>
 
 	column Date
@@ -10,13 +10,13 @@ table <CALENDAR_TABLE>
 
 		annotation SummarizationSetBy = Automatic
 
-	column <YEAR_COLUMN> =
+	column '<YEAR_COLUMN>' =
 			
 			
 			IF(
-			    <CALENDAR_TABLE>[Date] >= DATE(YEAR(<CALENDAR_TABLE>[Date]), <FISCAL_YEAR_START_MONTH>, 1),
-			    YEAR(<CALENDAR_TABLE>[Date]),
-			    YEAR(<CALENDAR_TABLE>[Date]) - 1
+			    '<CALENDAR_TABLE>'[Date] >= DATE(YEAR('<CALENDAR_TABLE>'[Date]), <FISCAL_YEAR_START_MONTH>, 1),
+			    YEAR('<CALENDAR_TABLE>'[Date]),
+			    YEAR('<CALENDAR_TABLE>'[Date]) - 1
 			)
 		formatString: 0
 		lineageTag: <LT_YEAR_COLUMN>
@@ -24,14 +24,14 @@ table <CALENDAR_TABLE>
 
 		annotation SummarizationSetBy = Automatic
 
-	column <MONTH_COLUMN> = FORMAT(<CALENDAR_TABLE>[Date], "mmm")
+	column '<MONTH_COLUMN>' = FORMAT('<CALENDAR_TABLE>'[Date], "mmm")
 		lineageTag: <LT_MONTH_COLUMN>
 		summarizeBy: none
 		sortByColumn: '<MONTH_SORT_COLUMN>'
 
 		annotation SummarizationSetBy = Automatic
 
-	column '<MONTH_SORT_COLUMN>' = MONTH(<CALENDAR_TABLE>[Date])
+	column '<MONTH_SORT_COLUMN>' = MONTH('<CALENDAR_TABLE>'[Date])
 		isHidden
 		formatString: 0
 		lineageTag: <LT_MONTH_SORT_COLUMN>
@@ -43,9 +43,9 @@ table <CALENDAR_TABLE>
 			
 			
 			 IF(
-			    <CALENDAR_TABLE>[Date] >= DATE(YEAR(<CALENDAR_TABLE>[Date]), <FISCAL_YEAR_START_MONTH>, 1),
-			    QUARTER(<CALENDAR_TABLE>[Date]) - 1,
-			    QUARTER(<CALENDAR_TABLE>[Date]) + 3
+			    '<CALENDAR_TABLE>'[Date] >= DATE(YEAR('<CALENDAR_TABLE>'[Date]), <FISCAL_YEAR_START_MONTH>, 1),
+			    QUARTER('<CALENDAR_TABLE>'[Date]) - 1,
+			    QUARTER('<CALENDAR_TABLE>'[Date]) + 3
 			)
 			
 			```
@@ -56,19 +56,19 @@ table <CALENDAR_TABLE>
 
 		annotation SummarizationSetBy = Automatic
 
-	column <QUARTER_COLUMN> = "Q" & <CALENDAR_TABLE>[<QUARTER_SORT_COLUMN>]
+	column '<QUARTER_COLUMN>' = "Q" & '<CALENDAR_TABLE>'[<QUARTER_SORT_COLUMN>]
 		lineageTag: <LT_QUARTER_COLUMN>
 		summarizeBy: none
 		sortByColumn: '<QUARTER_SORT_COLUMN>'
 
 		annotation SummarizationSetBy = Automatic
 
-	partition <CALENDAR_TABLE> = calculated
+	partition '<CALENDAR_TABLE>' = calculated
 		mode: import
 		source = ```
 				
 				
-				VAR _startDate = MIN(<FACT_TABLE>[<FACT_DATE_COLUMN>])
+				VAR _startDate = MIN('<FACT_TABLE>'[<FACT_DATE_COLUMN>])
 				VAR _endDate = <CALENDAR_END_DATE_DAX>
 				
 				RETURN CALENDAR(_startDate, _endDate)
