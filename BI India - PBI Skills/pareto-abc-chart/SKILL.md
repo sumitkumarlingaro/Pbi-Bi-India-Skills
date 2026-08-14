@@ -1,93 +1,114 @@
 # pareto-abc-chart
 
-Goal: build a Pareto / ABC analysis chart — a line-clustered-column combo where the cumulative-% line rises over three full-height background bands (A / B / C) colored by class, with small A/B/C labels at each band boundary. Built entirely with **visual calculations** (RUNNINGSUM / COLLAPSEALL / NEXT) — ZERO model measures beyond the existing base measure.
+Goal: build an interactive Pareto / ABC classification chart from the SQLBI **ABC classification DAX pattern** (dynamic variant) — a line-clustered-column combo where the cumulative-% line rises over three full-height background bands (A / B / C) with small A/B/C tags at each band boundary, PLUS two selector slicers: a **Threshold Scheme** slicer (disconnected scheme table — e.g. A 70 | B 20 | C 10 — band cuts follow the selection via SELECTEDVALUE) and a **Classify by** field-parameter slicer that re-bases the whole chart on any chosen dimension (Product, Warehouse, Category…). Classes recompute dynamically within the current report selection. ZERO visual calculations — everything is model DAX.
 
-![Design target - reproduce this exact look](chart.png)
-
-> The PNG above is THE DESIGN TARGET — reproduce this exact look. VIEW it before building.
+### Design Target
+![Design target — reproduce this exact look](chart.png)
+The output MUST visually match `chart.png` (layout, colors, fonts, spacing, slicer arrangement, band/line treatment). View this image with the view tool BEFORE building.
 
 ## Prerequisites (confirm each with the user before applying)
 
-1. A PBIP project with PBIR format, report JSON schema 2.11.0.
-2. A base measure to rank by (e.g. `Total Demand`) in the measure table.
-3. A dim table with the entity column to rank (e.g. `Dim_Product`[Product]). If only a fact table exists, create the dim first with `templates\dim-table-distinct.tmdl` — `DISTINCT('<FACT_TABLE>'[<ENTITY_COLUMN>])` with the fact table single-quoted.
-4. Power BI Desktop supporting visual calculations (Feb 2024+; GA in current versions).
+1. PBIP project with PBIR format (report JSON schema 2.11.0) and TMDL model.
+2. A base measure to rank by (e.g. `Total Demand`) in the measures table (`_Measures`).
+3. Candidate dimension columns for the field parameter (dim-table columns or fact columns). If a needed dim table is missing, create it with `templates\dim-table-distinct.tmdl` — `DISTINCT('<FACT_TABLE>'[<COLUMN>])`, fact table single-quoted.
+4. A fact table the base measure aggregates over (needed inside SUMMARIZE in the measures).
 5. Power BI Desktop closed, or user saves first — Desktop re-saves the whole PBIP from memory and overwrites file edits.
+6. SQLBI reference pbix files in `reference\` (read-only): static / snapshot / dynamic / compute-class variants of the pattern.
 
 ## Setup questions — ask the user first (Step 0)
 
-1. Which base measure to rank by, and which entity column (product, warehouse, customer, category…)?
-2. ABC thresholds? Defaults: A = top 80% (`0.8`), B = next 15% (`0.95` cumulative), C = tail 5%.
-3. Which page and position/size? Default 96,83 1460×697 (full content width).
-4. Band colors? Defaults (green ramp): A `#8FA67F`, B `#C2D2B6`, C `#E6F3DD`.
-5. Title / subtitle? Default: `Product Demand Pareto (ABC)` / `A-top 80% of Demand, B- next 15 %,C-tail 5%`.
+Ask via ask_user, ONE at a time, with real candidates from a model scan. NEVER assume — even on re-runs.
+
+1. **Which base measure ranks the entities?** Scan the measures table, offer real measure names.
+2. **Which dimensions should the "Classify by" field parameter offer?** Multi-select from real dim/fact columns (e.g. Product, Warehouse, Category). Each becomes a NAMEOF tuple AND a SWITCH branch in the measures. Ask which is the DEFAULT.
+3. **Which threshold schemes should the scheme slicer offer?** Offer defaults `A 50 | B 30 | C 20` (cuts .5/.8), `A 70 | B 20 | C 10` (cuts .7/.9), `A 80 | B 15 | C 5` (cuts .8/.95); let the user add/remove schemes and pick the DEFAULT (also used as SELECTEDVALUE fallback cuts).
+4. **Which page, and position/size?** Default: slicers at y=90 (h 64), chart at 96,170 1480×480.
+5. **Band colors?** Defaults (green ramp): A `#8FA67F`, B `#C2D2B6`, C `#E6F3DD`.
+6. **Title / subtitle?** Defaults: `Demand Pareto (ABC)` / `Pick a threshold scheme and a dimension - classes recompute within the current selection`.
 
 ## Tokens
 
-| Token | Meaning | Example |
+| Token | Meaning | Example value |
 |---|---|---|
-| `<VISUAL_ID>` | 20-hex visual id (`secrets.token_hex(10)`) | `54b66106...` |
-| `<MEASURE_TABLE>` | Measure table name | `_Measures` |
-| `<BASE_MEASURE>` | Base measure to rank by | `Total Demand` |
-| `<DIM_TABLE>` | Dim table (prefix `Dim_`) | `Dim_Product` |
-| `<ENTITY_COLUMN>` | Column being ranked | `Product` |
-| `<A_THRESHOLD>` / `<B_THRESHOLD>` | Cumulative cutoffs (decimals) | `0.8` / `0.95` |
-| `<BAND_A_HEX>` / `<BAND_B_HEX>` / `<BAND_C_HEX>` | Band fill colors | `#8FA67F` / `#C2D2B6` / `#E6F3DD` |
-| `<CHART_TITLE>` / `<CHART_SUBTITLE>` | Title / subtitle literals | `Product Demand Pareto (ABC)` |
-| `<FACT_TABLE>` | Fact table (only for dim-table helper) | `Fact_Dataset` |
+| `<VISUAL_ID>` / `<SCHEME_SLICER_ID>` / `<DIM_SLICER_ID>` | fresh 20-hex ids (`secrets.token_hex(10)`) | `165f3b9e...` |
+| `<MEASURES_TABLE>` | measures home table | `_Measures` |
+| `<BASE_MEASURE>` | measure ranked/cumulated | `Total Demand` |
+| `<FACT_TABLE>` | fact table used in SUMMARIZE | `Dataset` |
+| `<SCHEME_TABLE>` | disconnected threshold-scheme table | `ABC Classes` |
+| `<SCHEME_LABEL_1..3>` / `<A_CUT_1..3>` / `<B_CUT_1..3>` | scheme rows: label + cumulative cuts | `A 70 \| B 20 \| C 10` / `0.7` / `0.9` |
+| `<DEFAULT_SCHEME_LABEL>` / `<DEFAULT_A_CUT>` / `<DEFAULT_B_CUT>` | default scheme + SELECTEDVALUE fallbacks | `A 70 \| B 20 \| C 10` / `0.7` / `0.9` |
+| `<DIM_PARAM>` | field parameter table name | `ABC Dimension` |
+| `<DIM_LABEL_N>` / `<DIM_TABLE_N>` / `<DIM_COLUMN_N>` / `<N>` | per-dimension tuple: label, table, column, order (0-based) | `Product` / `Dim_Product` / `Product` / `0` |
+| `<DEFAULT_DIM_LABEL>` | default dimension (slicer preselect; order 0 recommended) | `Product` |
+| `<BAND_A_HEX>` / `<BAND_B_HEX>` / `<BAND_C_HEX>` | band fill colors | `#8FA67F` / `#C2D2B6` / `#E6F3DD` |
+| `<POS_X>` `<POS_Y>` `<WIDTH>` `<HEIGHT>` | chart geometry | `96.0` `170.0` `1480.0` `480.0` |
+| `<SLICER_Y>` / `<SCHEME_SLICER_X>` `<SCHEME_SLICER_W>` / `<DIM_SLICER_X>` `<DIM_SLICER_W>` | slicer geometry | `90.0` / `96.0` `420.0` / `536.0` `320.0` |
+| `<SCHEME_SLICER_HEADER>` / `<DIM_SLICER_HEADER>` | slicer header texts | `Threshold Scheme:` / `Classify by:` |
+| `<CHART_TITLE>` / `<CHART_SUBTITLE>` | card texts | `Demand Pareto (ABC)` |
+| `<LT>` | lineageTag — fresh GUID each occurrence | `92f8fcd3-...` |
+| `<PBI_ID>` | partition annotation — fresh 32-char hex | `ebeb20e5...` |
 
 ## How the mechanism works (do not simplify)
 
-Everything lives inside the visual's query as `NativeVisualCalculation` projections — no model changes:
+SQLBI dynamic ABC classification (see `reference\13 03 - Dynamic ABC Analysis.pbix` and daxpatterns.com/abc-classification), parameterized twice:
 
-- **Y2 (line axis)** carries the calculation chain:
-  - `Percent of grand total` = `DIVIDE([<BASE_MEASURE>], COLLAPSEALL([<BASE_MEASURE>], ROWS))` — hidden (`"hidden": true`), format `0%;-0%;0%`.
-  - `Running sum` = `RUNNINGSUM([Percent of grand total], ROWS, ORDERBY([Percent of grand total], DESC))` — THE visible cumulative line (thin, small markers, theme color 1).
-  - `A`, `B`, `C` = boundary detectors, e.g. `If([GroupA]-NEXT([GroupA],1,ROWS,ORDERBY([Running sum]))>0,0)` — return `0` ONLY on the last category of each band. Their lines/markers are hidden (`strokeShow:false`, `showMarker:false`); only their **series data labels** show (`enableTitleDataLabel:true`, `enableValueDataLabel:false`) → the little `A` `B` `C` tags at the bottom.
-- **Y (column axis)** carries the three bands as flat-topped columns:
-  - `GroupA` = `If([Running sum]<<A_THRESHOLD>,<A_THRESHOLD>)` — a column of constant height 0.8 for every category inside band A, blank outside; likewise `GroupB` (0.95) and `GroupC` (1).
-- **The band effect**: `layout.clusteredGapOverlaps:true` + `clusteredGapSize:100D` + `clusteredGapOverlapReverse:true` makes the three column series overlap fully (reverse order so A paints on top), and `categoryAxis.innerPadding:0L` removes gaps → contiguous full-height color bands behind the line.
-- **Sort**: `sortDefinition` on `<BASE_MEASURE>` descending — mandatory, the RUNNINGSUM ORDERBY assumes it.
-- **Tooltips bucket** carries `<BASE_MEASURE>` so hover shows the actual value.
-- `valueAxis.labelDisplayUnits = "1D"` (None) and gridlines off; legend off; per-series `labels.showSeries:false` for everything except the A/B/C boundary series.
-- Visual-calc series are referenced by their `queryRef` (`select`, `select1`…`select7`) in `dataPoint`/`lineStyles`/`labels` selectors — keep these EXACTLY as in the template; they are positional, not display names.
+- **Scheme slicer → SELECTEDVALUE cuts**: `<SCHEME_TABLE>` is DISCONNECTED (no relationships — load-bearing; a relationship would filter facts). `ABC A Cut` / `ABC B Cut` read the selected row via `SELECTEDVALUE` with the default scheme's cuts as fallback. Everything downstream (class, band heights) reads these two measures, so switching scheme re-classifies instantly.
+- **Field parameter → SWITCH branches**: `<DIM_PARAM>` is a column field parameter (`NAMEOF` tuples + `ParameterMetadata` v3 kind 2 + `relatedColumnDetails/groupByColumn`). The chart's Category carries a `fieldParameters` block so Desktop swaps the axis column on slicer change. BUT measures cannot read "the current axis column" — so `ABC Cumulative %` and each Tag measure hold ONE SWITCH BRANCH PER DIMENSION keyed on `SELECTEDVALUE('<DIM_PARAM>'[<DIM_PARAM> Order], 0)`. Branch order numbers MUST equal the tuple Order values; a missing branch silently blanks that dimension.
+- **Per-branch cumulative %** (dynamic pattern core): `HASONEVALUE` guard → `CALCULATETABLE(ADDCOLUMNS(SUMMARIZE('<FACT_TABLE>', col), "@D", [<BASE_MEASURE>]), ALLSELECTED(dim))` → cumulated = SUMX of rows with `@D >=` current → `MIN(DIVIDE(cum, all), 1)` (MIN clamps rounding overflow). `ALLSELECTED` makes classes recompute inside slicer/cross-filter selections — that IS the dynamic behavior. For fact-resident columns (e.g. Category) use `ALLSELECTED('<FACT_TABLE>'[<COLUMN>])` — column-level, NEVER table-level ALLSELECTED on the fact (would drop all other fact filters).
+- **`ABC Class`** = SWITCH(TRUE, pct ≤ A Cut → "A", pct ≤ B Cut → "B", "C"), blank-guarded — used in tooltip and reusable in any visual.
+- **Flat-top bands**: `ABC Band A` = `IF(class="A", [ABC A Cut])` (column of constant height = the cut!), `Band B` = cut B for classes A **and** B, `Band C` = 1 for all. Bands overlap via `layout.clusteredGapOverlaps:true` + `clusteredGapSize:100D` + `clusteredGapOverlapReverse:true` (reverse paints A on top) + `categoryAxis.innerPadding:0L` → contiguous full-height bands whose heights FOLLOW the selected scheme.
+- **A/B/C boundary tags**: each Tag measure recomputes the pct table for the active branch, finds `MAXX(FILTER(P, @Pct <= Cut))` = the LAST entity inside the band, returns `0` only there. Their lines/markers are hidden (`strokeShow:false`, `showMarker:false`); only series-title data labels show (`enableTitleDataLabel:true`, `enableValueDataLabel:false`) → the small A/B/C tags at the bottom. The recomputation looks redundant next to `ABC Cumulative %` — it is load-bearing: a measure cannot return the whole table for reuse.
+- **Visual-level renames**: the tag measures project with `"displayName": "A"/"B"/"C"` so the tags read as single letters without polluting the model with measures named `A`.
+- **Sort**: `sortDefinition` on `<BASE_MEASURE>` Descending — mandatory; the bands assume the axis is ranked.
+- Both slicers are strict single-select with a default-selection `general.filter` (Version 2 In-condition) so the chart never opens unfiltered.
 
 ## Schema reference (verified)
 
-- `NativeVisualCalculation` field: `{Language:"dax", Expression:"...", Name:"..."}`, with `queryRef` = `select`/`selectN`; `"hidden": true` hides a series entirely; `"format"` sets its format string. User-built and Desktop-render-verified (Nova Retail Aug 2026 challenge).
-- `layout` object (`clusteredGapOverlaps`/`clusteredGapSize`/`clusteredGapOverlapReverse`) on `lineClusteredColumnComboChart`: Desktop-verified same source.
-- Combo dataPoint selectors use `selector.metadata` = the series queryRef; NO extra keys.
-- `visualContainerObjects` sits INSIDE `visual`, never at visual.json root.
+Desktop-saved Nova Retail Aug 2026 challenge (End project) — chart, both slicers, scheme table, field parameter all round-tripped through Desktop. Global rules that apply:
+
+- `visualContainerObjects` lives INSIDE the `visual` object, never at file root.
+- Combo dataPoint/lineStyles/labels selectors use `selector.metadata` = the series queryRef (`<MEASURES_TABLE>.ABC Band A` etc.), NO extra keys.
+- Field parameter TMDL: parameter column needs `sortByColumn` + `relatedColumnDetails/groupByColumn` → Fields column; Fields column carries `extendedProperty ParameterMetadata = {"version":3,"kind":2}`; tuples are `("Label", NAMEOF('T'[Col]), Order)`.
+- Chart axis with field parameter: normal Column projection of the DEFAULT dimension + sibling `fieldParameters` array `[{"parameterExpr": {Column of '<DIM_PARAM>'[<DIM_PARAM>]}, "index":0, "length":1}]`.
+- Constructor calc-table columns: `isNameInferred` + `sourceColumn: [ValueN]`, no dataType; SELECTCOLUMNS over tuple constructor.
+- Slicer header font key is `textSize` (slicers only!); chart title/subTitle use `fontSize`, never `textSize`, and need `show:true` + non-empty `text`.
+- `labelDisplayUnits: 1D` = None. Slicer default selection: `objects.general[0].properties.filter.filter` Version 2 with In-condition.
 
 ## File map (apply in this order)
 
 | # | Template | Target | Notes |
 |---|---|---|---|
-| 1 | `templates\dim-table-distinct.tmdl` | `definition\tables\Dim_<name>.tmdl` | Only if dim table missing. Add `ref table` to model.tmdl. |
-| 2 | `templates\pareto-combo-chart.json` | `pages\<page>\visuals\<VISUAL_ID>\visual.json` | Fill all tokens; fresh `<VISUAL_ID>`. |
-
-No measure template — the skill intentionally adds NOTHING to the model.
+| 1 | `templates\dim-table-distinct.tmdl` | `definition\tables\Dim_<name>.tmdl` | Only if a chosen dimension's dim table is missing. Add `ref table` to model.tmdl. |
+| 2 | `templates\abc-classes-table.tmdl` | `definition\tables\<SCHEME_TABLE>.tmdl` | CREATE. One tuple per scheme. Add `ref table '<SCHEME_TABLE>'` BEFORE `ref cultureInfo`. |
+| 3 | `templates\abc-dimension-fieldparam.tmdl` | `definition\tables\<DIM_PARAM>.tmdl` | CREATE. One NAMEOF tuple per chosen dimension, Order 0..n. Add `ref table '<DIM_PARAM>'`. |
+| 4 | `templates\abc-measures.tmdl` | APPEND into `<MEASURES_TABLE>.tmdl` before `column Value` | 10 measures. Extend/trim SWITCH branches (in `ABC Cumulative %` AND all 3 Tag measures) to exactly match the field-parameter tuples. |
+| 5 | `templates\scheme-slicer.json` | `pages\<page>\visuals\<SCHEME_SLICER_ID>\visual.json` | White-card dropdown, strict single-select, default = `<DEFAULT_SCHEME_LABEL>`. |
+| 6 | `templates\dimension-slicer.json` | `pages\<page>\visuals\<DIM_SLICER_ID>\visual.json` | Same style, default = `<DEFAULT_DIM_LABEL>`. |
+| 7 | `templates\pareto-combo-chart.json` | `pages\<page>\visuals\<VISUAL_ID>\visual.json` | Category projection = DEFAULT dimension's column + fieldParameters block. |
 
 ## Composition notes
 
-- `<B_THRESHOLD>` appears twice per band boundary (in `GroupB` and in the subtitle); keep subtitle wording in sync with thresholds.
-- For a second Pareto (e.g. warehouse ABC for stock control), rerun with a different `<DIM_TABLE>`/`<ENTITY_COLUMN>` — nothing collides since no model objects are created.
-- Y axis (bands) tops out at 1.0 = 100%; don't add other Y-bucket series or the flat-top trick breaks.
-- Composes with pbi-report-theme (band colors can come from theme ramp) and page-layout-navigation (content area x=96, y=83, width 1460).
+- Canvas 1920×1080, content origin x=96 y=90 (nav rail 72 + gutter, header 68). Slicer row: scheme card 96,90 420×64; dimension card 536,90 320×64; chart 96,170 1480×480 fills remaining content width (right filter rail starts x=1624).
+- White card style everywhere: bg #FFFFFF, border #E0E5EC radius 15, dropShadow Outer BottomRight #1F3A5F 85% blur 12 distance 3. Slicer headers navy `#1F3A5F` bold Segoe UI Semibold 11; items `#3B4A5A` 10.
+- Y axis (bands) tops at 1.0 = 100%; do not add other Y-bucket series — the flat-top trick breaks.
+- Subtitle should mention that classes recompute with selection; scheme labels themselves encode the cut percentages so the subtitle needn't repeat them.
+- Composes with pbi-report-theme (band colors from theme ramp) and page-layout-navigation. Cross-filtering from other visuals (e.g. a matrix on the same page) legitimately re-ranks the chart — that's the dynamic pattern working, not a bug.
+- Performance: the dynamic pattern is O(entities²) per branch — fine to a few thousand entities; beyond ~10k prefer the static/snapshot variants (see `reference\` pbix files).
 
 ## Validation
 
-1. visual.json parses; schema 2.11.0; no leftover `<TOKENS>`.
-2. `title` object has BOTH `show:true` AND non-empty `text` — themes may hide titles by default, and a blank literal renders nothing.
-3. `queryRef` chain intact: `select`…`select7` in the exact template order.
-4. Open in Desktop: title + subtitle visible, three contiguous full-height bands, cumulative line with markers, A/B/C tags at band boundaries, tooltip shows base measure, axis without display units, sorted descending.
-5. After user verification, resync the template from the project and RE-TOKENIZE (zero project-specific names).
+1. All touched JSON parses (`json.load`); TMDL re-reads clean; no leftover `<TOKENS>` anywhere.
+2. Model refs for `<SCHEME_TABLE>` and `<DIM_PARAM>` sit BEFORE `ref cultureInfo`; no relationships were created to either table.
+3. SWITCH branch count in `ABC Cumulative %` and all 3 Tag measures == field-parameter tuple count, orders aligned.
+4. Open in Desktop: both slicers show their defaults; chart shows contiguous full-height bands, cumulative line to 100%, A/B/C tags at boundaries; tooltip shows base measure + Class.
+5. Switch scheme → band heights and class split change instantly. Switch dimension → axis re-bases and re-ranks. Cross-filter (click another visual) → classes recompute within selection.
+6. Edge cases: single-entity selection (line at 100%, everything class A per cuts); scheme slicer cleared (fallback cuts apply via SELECTEDVALUE defaults).
+7. User verifies in Desktop and screenshots the result as `chart.png`.
 
 ## Universal model conventions (apply in EVERY skill)
 
-- Table names in DAX ALWAYS single-quoted: `DISTINCT('Dataset'[Product])`.
-- Dim tables `Dim_<name>`, fact tables `Fact_<name>`.
-- Measure table named `_Measures` (`Measures` is reserved); ASCII-only measure names.
-- Calc tables from DISTINCT need `isNameInferred` + `sourceColumn: Table[Col]` and no dataType.
-- Display units: `labelDisplayUnits` `"1D"` = None.
-- New ids: 20-hex via `secrets.token_hex(10)`; lineageTags fresh GUIDs.
+- **DAX table names ALWAYS in single quotes**: `'Dataset'[Product]`, `DISTINCT('Dataset'[Product])` — never unquoted, even for single-word names.
+- **Table naming**: dimension tables = `Dim_<Name>` (e.g. `Dim_Product`), fact tables = `Fact_<Name>`. Never `<Name>_Dim` or unprefixed.
+- TMDL calc tables from `DISTINCT('T'[Col])`: column def needs `isNameInferred` + `sourceColumn: T[Col]` (qualified, unquoted in sourceColumn metadata only), no `dataType` line — else "invalid column ID" on load.
+- Measure names ASCII-only (use `UNICHAR()` for arrows); color measures return hex literals only; `Measures` is reserved — use `_Measures`.
+- Period-over-period logic uses continuous Index columns (Month Index = Y*12+M, Quarter Index = Y*4+Q, Week Index = QUOTIENT(INT(date)-INT(DATE(2000,1,3)),7)) — never `Sort - 1` arithmetic (breaks at period boundaries).

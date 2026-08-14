@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
   "name": "<VISUAL_ID>",
   "position": {
-    "x": 96.784211355402036,
-    "y": 82.957895447487459,
-    "z": 1012,
-    "height": 696.84632175889465,
-    "width": 1460.0589598757792,
-    "tabOrder": 1012
+    "x": <POS_X>,
+    "y": <POS_Y>,
+    "z": 1012.0,
+    "height": <HEIGHT>,
+    "width": <WIDTH>,
+    "tabOrder": 1012.0
   },
   "visual": {
     "visualType": "lineClusteredColumnComboChart",
@@ -20,15 +20,32 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "<DIM_TABLE>"
+                      "Entity": "<DIM_TABLE_1>"
                     }
                   },
-                  "Property": "<ENTITY_COLUMN>"
+                  "Property": "<DIM_COLUMN_1>"
                 }
               },
-              "queryRef": "<DIM_TABLE>.<ENTITY_COLUMN>",
-              "nativeQueryRef": "<ENTITY_COLUMN>",
-              "active": true
+              "queryRef": "<DIM_TABLE_1>.<DIM_COLUMN_1>",
+              "nativeQueryRef": "<DIM_COLUMN_1>",
+              "active": true,
+              "displayName": "<DIM_COLUMN_1>"
+            }
+          ],
+          "fieldParameters": [
+            {
+              "parameterExpr": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "<DIM_PARAM>"
+                    }
+                  },
+                  "Property": "<DIM_PARAM>"
+                }
+              },
+              "index": 0,
+              "length": 1
             }
           ]
         },
@@ -39,14 +56,29 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "<MEASURE_TABLE>"
+                      "Entity": "<MEASURES_TABLE>"
                     }
                   },
                   "Property": "<BASE_MEASURE>"
                 }
               },
-              "queryRef": "<MEASURE_TABLE>.<BASE_MEASURE>",
+              "queryRef": "<MEASURES_TABLE>.<BASE_MEASURE>",
               "nativeQueryRef": "<BASE_MEASURE>"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "<MEASURES_TABLE>"
+                    }
+                  },
+                  "Property": "ABC Class"
+                }
+              },
+              "queryRef": "<MEASURES_TABLE>.ABC Class",
+              "nativeQueryRef": "ABC Class",
+              "displayName": "Class"
             }
           ]
         },
@@ -54,36 +86,45 @@
           "projections": [
             {
               "field": {
-                "NativeVisualCalculation": {
-                  "Language": "dax",
-                  "Expression": "If([Running sum]<<A_THRESHOLD>,<A_THRESHOLD>) ",
-                  "Name": "GroupA"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "<MEASURES_TABLE>"
+                    }
+                  },
+                  "Property": "ABC Band A"
                 }
               },
-              "queryRef": "select2",
-              "nativeQueryRef": "GroupA"
+              "queryRef": "<MEASURES_TABLE>.ABC Band A",
+              "nativeQueryRef": "ABC Band A"
             },
             {
               "field": {
-                "NativeVisualCalculation": {
-                  "Language": "dax",
-                  "Expression": "If([Running sum]<<B_THRESHOLD>,<B_THRESHOLD>) ",
-                  "Name": "GroupB"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "<MEASURES_TABLE>"
+                    }
+                  },
+                  "Property": "ABC Band B"
                 }
               },
-              "queryRef": "select3",
-              "nativeQueryRef": "GroupB"
+              "queryRef": "<MEASURES_TABLE>.ABC Band B",
+              "nativeQueryRef": "ABC Band B"
             },
             {
               "field": {
-                "NativeVisualCalculation": {
-                  "Language": "dax",
-                  "Expression": "If([Running sum]<1,1) ",
-                  "Name": "GroupC"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "<MEASURES_TABLE>"
+                    }
+                  },
+                  "Property": "ABC Band C"
                 }
               },
-              "queryRef": "select4",
-              "nativeQueryRef": "GroupC"
+              "queryRef": "<MEASURES_TABLE>.ABC Band C",
+              "nativeQueryRef": "ABC Band C"
             }
           ]
         },
@@ -91,61 +132,62 @@
           "projections": [
             {
               "field": {
-                "NativeVisualCalculation": {
-                  "Language": "dax",
-                  "Expression": "DIVIDE([<BASE_MEASURE>], COLLAPSEALL([<BASE_MEASURE>], ROWS))",
-                  "Name": "Percent of grand total"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "<MEASURES_TABLE>"
+                    }
+                  },
+                  "Property": "ABC Cumulative %"
                 }
               },
-              "queryRef": "select",
-              "nativeQueryRef": "Percent of grand total",
-              "hidden": true,
-              "format": "0%;-0%;0%"
+              "queryRef": "<MEASURES_TABLE>.ABC Cumulative %",
+              "nativeQueryRef": "ABC Cumulative %"
             },
             {
               "field": {
-                "NativeVisualCalculation": {
-                  "Language": "dax",
-                  "Expression": "RUNNINGSUM([Percent of grand total],ROWS,ORDERBY([Percent of grand total],DESC))",
-                  "Name": "Running sum"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "<MEASURES_TABLE>"
+                    }
+                  },
+                  "Property": "ABC Tag A"
                 }
               },
-              "queryRef": "select1",
-              "nativeQueryRef": "Running sum",
-              "format": "0%;-0%;0%"
+              "queryRef": "<MEASURES_TABLE>.ABC Tag A",
+              "nativeQueryRef": "ABC Tag A",
+              "displayName": "A"
             },
             {
               "field": {
-                "NativeVisualCalculation": {
-                  "Language": "dax",
-                  "Expression": "If([GroupA]-NEXT([GroupA],1,ROWS,ORDERBY([Running sum]))>0,0)",
-                  "Name": "A"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "<MEASURES_TABLE>"
+                    }
+                  },
+                  "Property": "ABC Tag B"
                 }
               },
-              "queryRef": "select5",
-              "nativeQueryRef": "A"
+              "queryRef": "<MEASURES_TABLE>.ABC Tag B",
+              "nativeQueryRef": "ABC Tag B",
+              "displayName": "B"
             },
             {
               "field": {
-                "NativeVisualCalculation": {
-                  "Language": "dax",
-                  "Expression": "If([GroupB]-NEXT([GroupB],1,ROWS,ORDERBY([Running sum]))>0,0)",
-                  "Name": "B"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "<MEASURES_TABLE>"
+                    }
+                  },
+                  "Property": "ABC Tag C"
                 }
               },
-              "queryRef": "select6",
-              "nativeQueryRef": "B"
-            },
-            {
-              "field": {
-                "NativeVisualCalculation": {
-                  "Language": "dax",
-                  "Expression": "If([GroupC]-NEXT([GroupC],1,ROWS,ORDERBY([Running sum]))>0,0)",
-                  "Name": "C"
-                }
-              },
-              "queryRef": "select7",
-              "nativeQueryRef": "C"
+              "queryRef": "<MEASURES_TABLE>.ABC Tag C",
+              "nativeQueryRef": "ABC Tag C",
+              "displayName": "C"
             }
           ]
         }
@@ -157,7 +199,7 @@
               "Measure": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "<MEASURE_TABLE>"
+                    "Entity": "<MEASURES_TABLE>"
                   }
                 },
                 "Property": "<BASE_MEASURE>"
@@ -245,7 +287,7 @@
             }
           },
           "selector": {
-            "metadata": "select2"
+            "metadata": "<MEASURES_TABLE>.ABC Band A"
           }
         },
         {
@@ -263,7 +305,7 @@
             }
           },
           "selector": {
-            "metadata": "select3"
+            "metadata": "<MEASURES_TABLE>.ABC Band B"
           }
         },
         {
@@ -281,7 +323,7 @@
             }
           },
           "selector": {
-            "metadata": "select4"
+            "metadata": "<MEASURES_TABLE>.ABC Band C"
           }
         },
         {
@@ -300,7 +342,7 @@
             }
           },
           "selector": {
-            "metadata": "select1"
+            "metadata": "<MEASURES_TABLE>.ABC Cumulative %"
           }
         }
       ],
@@ -348,19 +390,19 @@
             }
           },
           "selector": {
-            "metadata": "select5"
+            "metadata": "<MEASURES_TABLE>.ABC Tag A"
           }
         },
         {
           "properties": {
-            "showMarker": {
+            "strokeShow": {
               "expr": {
                 "Literal": {
                   "Value": "false"
                 }
               }
             },
-            "strokeShow": {
+            "showMarker": {
               "expr": {
                 "Literal": {
                   "Value": "false"
@@ -369,19 +411,19 @@
             }
           },
           "selector": {
-            "metadata": "select6"
+            "metadata": "<MEASURES_TABLE>.ABC Tag B"
           }
         },
         {
           "properties": {
-            "showMarker": {
+            "strokeShow": {
               "expr": {
                 "Literal": {
                   "Value": "false"
                 }
               }
             },
-            "strokeShow": {
+            "showMarker": {
               "expr": {
                 "Literal": {
                   "Value": "false"
@@ -390,7 +432,7 @@
             }
           },
           "selector": {
-            "metadata": "select7"
+            "metadata": "<MEASURES_TABLE>.ABC Tag C"
           }
         }
       ],
@@ -437,7 +479,7 @@
             }
           },
           "selector": {
-            "metadata": "select2"
+            "metadata": "<MEASURES_TABLE>.ABC Band A"
           }
         },
         {
@@ -451,7 +493,7 @@
             }
           },
           "selector": {
-            "metadata": "select3"
+            "metadata": "<MEASURES_TABLE>.ABC Band B"
           }
         },
         {
@@ -465,7 +507,7 @@
             }
           },
           "selector": {
-            "metadata": "select4"
+            "metadata": "<MEASURES_TABLE>.ABC Band C"
           }
         },
         {
@@ -479,7 +521,7 @@
             }
           },
           "selector": {
-            "metadata": "select1"
+            "metadata": "<MEASURES_TABLE>.ABC Cumulative %"
           }
         },
         {
@@ -507,7 +549,7 @@
             }
           },
           "selector": {
-            "metadata": "select5"
+            "metadata": "<MEASURES_TABLE>.ABC Tag A"
           }
         },
         {
@@ -528,7 +570,7 @@
             }
           },
           "selector": {
-            "metadata": "select6"
+            "metadata": "<MEASURES_TABLE>.ABC Tag B"
           }
         },
         {
@@ -549,7 +591,7 @@
             }
           },
           "selector": {
-            "metadata": "select7"
+            "metadata": "<MEASURES_TABLE>.ABC Tag C"
           }
         }
       ]
@@ -598,6 +640,31 @@
                   "Value": "'<CHART_TITLE>'"
                 }
               }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#1F3A5F'"
+                    }
+                  }
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "16D"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Segoe UI Semibold'"
+                }
+              }
             }
           }
         }
@@ -605,10 +672,42 @@
       "subTitle": [
         {
           "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
             "text": {
               "expr": {
                 "Literal": {
                   "Value": "'<CHART_SUBTITLE>'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#5C7185'"
+                    }
+                  }
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Segoe UI'"
                 }
               }
             }

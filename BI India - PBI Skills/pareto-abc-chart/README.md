@@ -1,86 +1,55 @@
-# Pareto ABC Chart
+# pareto-abc-chart
 
-Creates a Pareto / ABC analysis chart in a PBIR report: a line-clustered-column combo with a cumulative-percent line over full-height A, B, and C background bands. It uses visual calculations, not new model measures.
+Interactive Pareto / ABC classification chart built on the SQLBI **ABC classification DAX pattern** (dynamic variant) — no visual calculations, all model DAX, fully parameterized by two slicers.
 
-## Design target
 ![Design target](chart.png)
-The skill reproduces this layout - view the image before building.
 
 ## What it does
 
-This skill adds a Desktop-verified Pareto visual that ranks an entity by an existing base measure and shows cumulative contribution by ABC class.
-
-- Builds a line-clustered-column combo chart.
-- Uses `RUNNINGSUM`, `COLLAPSEALL`, and `NEXT` as `NativeVisualCalculation` projections.
-- Draws contiguous A/B/C bands using overlapping column series.
-- Shows the cumulative-percent line with small markers.
-- Shows A, B, and C tags at band boundaries.
-- Optionally creates a `Dim_<name>` table from a fact-table column if the dimension is missing.
-
-## When to use it
-
-- You need to identify the top entities contributing most of a measure.
-- You want ABC analysis for products, warehouses, customers, categories, or similar entities.
-- You already have a base measure and need the Pareto logic contained in the visual.
-- You want another Pareto visual with different `<DIM_TABLE>` and `<ENTITY_COLUMN>` values.
+- **Pareto combo chart**: cumulative-% line rising over three contiguous full-height A/B/C bands, small A/B/C tags at each band boundary, sorted by the base measure.
+- **Threshold Scheme slicer**: disconnected scheme table (e.g. `A 50 | B 30 | C 20`, `A 70 | B 20 | C 10`, `A 80 | B 15 | C 5`) — band cuts and classes follow the selection via SELECTEDVALUE.
+- **Classify by slicer**: column field parameter (Product / Warehouse / Category / …) — the whole chart re-bases on the chosen dimension.
+- Classes recompute **dynamically within the current report selection** (ALLSELECTED) — cross-filtering re-ranks live.
+- Reusable `ABC Class` measure for tooltips or any other visual.
 
 ## Prerequisites
 
-- PBIP project with PBIR format and report JSON schema 2.11.0.
-- Existing base measure to rank by, such as `Total Demand`, in the measure table.
-- Dimension table with the entity column to rank, such as `Dim_Product`[Product].
-- If only a fact table exists, create the dimension first from `templates\dim-table-distinct.tmdl`.
-- Power BI Desktop supporting visual calculations, Feb 2024+ or current GA versions.
-- Power BI Desktop closed, or the user has saved first, because Desktop can overwrite file edits from memory.
+- PBIP project (PBIR 2.11.0 report + TMDL model).
+- A base measure to rank by (e.g. Total Demand) in `_Measures`.
+- Dimension columns to offer in the field parameter (dim helper template included).
 
-## What it creates
+## Setup questions asked (Step 0)
 
-| Artifact | Type | Purpose |
-|---|---|---|
-| `Dim_<name>` | Calculated table | Optional dimension created from `DISTINCT('<FACT_TABLE>'[<ENTITY_COLUMN>])` when missing. |
-| `ref table` entry | Model metadata | Adds the optional dimension table to `model.tmdl`. |
-| `<VISUAL_ID>` | Visual folder | Fresh 20-hex visual container for the Pareto chart. |
-| `pareto-combo-chart.json` output | Visual JSON | Adds the line-clustered-column combo chart to the selected page. |
-| `Percent of grand total` | Visual calculation | Hidden percent-of-total calculation. |
-| `Running sum` | Visual calculation | Visible cumulative-percent line. |
-| `GroupA`, `GroupB`, `GroupC` | Visual calculations | Flat-topped background band columns. |
-| `A`, `B`, `C` | Visual calculations | Boundary detectors whose labels show the ABC tags. |
-| Tooltip bucket | Visual field bucket | Carries `<BASE_MEASURE>` so hover shows the actual value. |
+1. Base measure to rank by (scanned candidates)
+2. Dimensions for the "Classify by" field parameter (multi-select) + default
+3. Threshold schemes for the scheme slicer + default
+4. Page and position/size
+5. Band colors
+6. Title / subtitle
 
-## Setup questions
+## Artifacts created
 
-The agent asks these one at a time and never assumes answers.
-
-1. Which base measure should be ranked, and which entity column should be used?
-2. What ABC thresholds should be used, with defaults A = 0.8 and B = 0.95 cumulative?
-3. Which report page, position, and size should host the visual, with default 96,83 1460×697?
-4. Which band colors should be used, with defaults `#8FA67F`, `#C2D2B6`, and `#E6F3DD`?
-5. What title and subtitle should be used, with defaults from the skill?
-
-## How to use
-
-```text
-Create a Product Demand Pareto ABC chart using Total Demand by Dim_Product[Product].
-Add a warehouse ABC chart with thresholds 0.8 and 0.95.
-Build the Pareto visual on the current page using the default green band colors.
-```
-
-The agent confirms inputs, creates any missing dimension helper, writes the visual JSON, and validates the chart in the PBIP.
-
-## Files in this folder
-
-| File | Purpose |
+| Artifact | Where |
 |---|---|
-| `chart.png` | Design target image. |
-| `SKILL.md` | Skill instructions, token table, mechanism details, schema reference, and validation rules. |
-| `templates\dim-table-distinct.tmdl` | Optional dimension-table helper template. |
-| `templates\pareto-combo-chart.json` | Pareto line-clustered-column combo visual template. |
+| `ABC Classes` scheme table (disconnected) | new `.tmdl` |
+| `ABC Dimension` field parameter | new `.tmdl` |
+| 10 measures: A/B cuts, Cumulative %, Class, 3 bands, 3 boundary tags | `_Measures` |
+| Scheme + dimension dropdown slicers (white cards) | chosen page |
+| Pareto combo chart (fieldParameters-driven axis) | chosen page |
 
-## Notes and limitations
+## Templates
 
-- The skill intentionally adds no model measures beyond using the existing base measure.
-- The visual calculation queryRef chain `select` through `select7` must stay in the exact template order.
-- Sort by `<BASE_MEASURE>` descending is mandatory because the running sum depends on it.
-- Do not add other Y-bucket series; the band effect depends on the Y axis topping out at 1.0.
-- `visualContainerObjects` belongs inside `visual`, never at the visual JSON root.
-- Validate that there are no leftover tokens, title and subtitle are visible, bands are contiguous, tooltips show the base measure, and the chart is sorted descending.
+`abc-classes-table.tmdl`, `abc-dimension-fieldparam.tmdl`, `abc-measures.tmdl`, `dim-table-distinct.tmdl`, `scheme-slicer.json`, `dimension-slicer.json`, `pareto-combo-chart.json` — fully tokenized; see SKILL.md for the token table and apply order.
+
+## Reference
+
+`reference\` contains the four SQLBI ABC sample .pbix files (static / snapshot / dynamic / compute-class, read-only, from daxpatterns.com).
+
+## Verified on
+
+Nova Retail August 2026 Challenge (End project) — Warehouse & Region page: 3 schemes × 3 dimensions (Product / Warehouse / Category), Desktop round-trip confirmed.
+
+## Limitations
+
+- Dynamic pattern is O(entities²) per SWITCH branch — fine to a few thousand entities; beyond ~10k use the static/snapshot variants (reference pbix).
+- Adding a dimension later requires extending BOTH the field-parameter tuples and the SWITCH branches in 4 measures.

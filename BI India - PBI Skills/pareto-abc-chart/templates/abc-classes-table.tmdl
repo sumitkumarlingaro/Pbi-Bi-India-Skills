@@ -1,0 +1,50 @@
+/// CREATE as <SCHEME_TABLE>.tmdl - disconnected threshold-scheme table driving the scheme slicer.
+/// One tuple per scheme the user wants; add `ref table '<SCHEME_TABLE>'` in model.tmdl BEFORE `ref cultureInfo`.
+/// Fresh GUID per <LT>, fresh 32-hex <PBI_ID>.
+
+table '<SCHEME_TABLE>'
+	lineageTag: <LT>
+
+	column Scheme
+		lineageTag: <LT>
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Scheme]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'A Cut'
+		isHidden
+		formatString: 0%;-0%;0%
+		lineageTag: <LT>
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [A Cut]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'B Cut'
+		isHidden
+		formatString: 0%;-0%;0%
+		lineageTag: <LT>
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [B Cut]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition '<SCHEME_TABLE>' = calculated
+		mode: import
+		source =
+				SELECTCOLUMNS (
+				    {
+				        ( "<SCHEME_LABEL_1>", <A_CUT_1>, <B_CUT_1> ),
+				        ( "<SCHEME_LABEL_2>", <A_CUT_2>, <B_CUT_2> ),
+				        ( "<SCHEME_LABEL_3>", <A_CUT_3>, <B_CUT_3> )
+				    },
+				    "Scheme", [Value1],
+				    "A Cut", [Value2],
+				    "B Cut", [Value3]
+				)
+
+	annotation PBI_Id = <PBI_ID>

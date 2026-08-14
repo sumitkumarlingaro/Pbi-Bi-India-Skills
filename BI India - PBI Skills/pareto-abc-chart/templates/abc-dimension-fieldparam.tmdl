@@ -1,0 +1,52 @@
+/// CREATE as <DIM_PARAM>.tmdl - column field parameter listing the dimensions the ABC chart can classify.
+/// One NAMEOF tuple per dimension (order 0..n must match the SWITCH order in abc-measures.tmdl).
+/// Add `ref table '<DIM_PARAM>'` in model.tmdl BEFORE `ref cultureInfo`. Fresh GUID per <LT>, fresh <PBI_ID>.
+
+table '<DIM_PARAM>'
+	lineageTag: <LT>
+
+	column '<DIM_PARAM>'
+		lineageTag: <LT>
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: '<DIM_PARAM> Order'
+
+		relatedColumnDetails
+			groupByColumn: '<DIM_PARAM> Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column '<DIM_PARAM> Fields'
+		isHidden
+		lineageTag: <LT>
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: '<DIM_PARAM> Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column '<DIM_PARAM> Order'
+		isHidden
+		formatString: 0
+		lineageTag: <LT>
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition '<DIM_PARAM>' = calculated
+		mode: import
+		source =
+				{
+				    ("<DIM_LABEL_1>", NAMEOF('<DIM_TABLE_1>'[<DIM_COLUMN_1>]), 0),
+				    ("<DIM_LABEL_2>", NAMEOF('<DIM_TABLE_2>'[<DIM_COLUMN_2>]), 1),
+				    ("<DIM_LABEL_N>", NAMEOF('<DIM_TABLE_N>'[<DIM_COLUMN_N>]), <N>)
+				}
+
+	annotation PBI_Id = <PBI_ID>

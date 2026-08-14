@@ -1,0 +1,145 @@
+/// APPEND into the measures table (<MEASURES_TABLE>.tmdl) before `column Value`.
+/// The SWITCH in 'ABC Cumulative %' and in each Tag measure has ONE branch PER dimension
+/// in <DIM_PARAM> - branch order number = the dimension's Order value. Extend/trim branches
+/// to match the dimensions chosen in Step 0. Fresh GUID per <LT>.
+
+	measure 'ABC A Cut' =
+			SELECTEDVALUE ( '<SCHEME_TABLE>'[A Cut], <DEFAULT_A_CUT> )
+		formatString: 0%;-0%;0%
+		isHidden
+		displayFolder: KPI\ABC
+		lineageTag: <LT>
+
+	measure 'ABC B Cut' =
+			SELECTEDVALUE ( '<SCHEME_TABLE>'[B Cut], <DEFAULT_B_CUT> )
+		formatString: 0%;-0%;0%
+		isHidden
+		displayFolder: KPI\ABC
+		lineageTag: <LT>
+
+	measure 'ABC Cumulative %' =
+			VAR Ord = SELECTEDVALUE ( '<DIM_PARAM>'[<DIM_PARAM> Order], 0 )
+			RETURN SWITCH (
+			    Ord,
+			    0, IF (
+			        HASONEVALUE ( '<DIM_TABLE_1>'[<DIM_COLUMN_1>] ),
+			        VAR T = CALCULATETABLE ( ADDCOLUMNS ( SUMMARIZE ( '<FACT_TABLE>', '<DIM_TABLE_1>'[<DIM_COLUMN_1>] ), "@D", [<BASE_MEASURE>] ), ALLSELECTED ( '<DIM_TABLE_1>' ) )
+			        VAR AllD = CALCULATE ( [<BASE_MEASURE>], ALLSELECTED ( '<DIM_TABLE_1>' ) )
+			        VAR Cur = [<BASE_MEASURE>]
+			        RETURN MIN ( DIVIDE ( SUMX ( FILTER ( T, [@D] >= Cur ), [@D] ), AllD ), 1 )
+			    ),
+			    1, IF (
+			        HASONEVALUE ( '<DIM_TABLE_2>'[<DIM_COLUMN_2>] ),
+			        VAR T = CALCULATETABLE ( ADDCOLUMNS ( SUMMARIZE ( '<FACT_TABLE>', '<DIM_TABLE_2>'[<DIM_COLUMN_2>] ), "@D", [<BASE_MEASURE>] ), ALLSELECTED ( '<DIM_TABLE_2>' ) )
+			        VAR AllD = CALCULATE ( [<BASE_MEASURE>], ALLSELECTED ( '<DIM_TABLE_2>' ) )
+			        VAR Cur = [<BASE_MEASURE>]
+			        RETURN MIN ( DIVIDE ( SUMX ( FILTER ( T, [@D] >= Cur ), [@D] ), AllD ), 1 )
+			    ),
+			    2, IF (
+			        HASONEVALUE ( '<FACT_TABLE>'[<DIM_COLUMN_3>] ),
+			        VAR T = CALCULATETABLE ( ADDCOLUMNS ( SUMMARIZE ( '<FACT_TABLE>', '<FACT_TABLE>'[<DIM_COLUMN_3>] ), "@D", [<BASE_MEASURE>] ), ALLSELECTED ( '<FACT_TABLE>'[<DIM_COLUMN_3>] ) )
+			        VAR AllD = CALCULATE ( [<BASE_MEASURE>], ALLSELECTED ( '<FACT_TABLE>'[<DIM_COLUMN_3>] ) )
+			        VAR Cur = [<BASE_MEASURE>]
+			        RETURN MIN ( DIVIDE ( SUMX ( FILTER ( T, [@D] >= Cur ), [@D] ), AllD ), 1 )
+			    )
+			)
+		formatString: 0%;-0%;0%
+		displayFolder: KPI\ABC
+		lineageTag: <LT>
+
+	measure 'ABC Class' =
+			VAR p = [ABC Cumulative %]
+			RETURN IF (
+			    NOT ISBLANK ( p ),
+			    SWITCH ( TRUE, p <= [ABC A Cut], "A", p <= [ABC B Cut], "B", "C" )
+			)
+		displayFolder: KPI\ABC
+		lineageTag: <LT>
+
+	measure 'ABC Band A' =
+			IF ( [ABC Class] = "A", [ABC A Cut] )
+		displayFolder: KPI\ABC
+		lineageTag: <LT>
+
+	measure 'ABC Band B' =
+			IF ( [ABC Class] IN { "A", "B" }, [ABC B Cut] )
+		displayFolder: KPI\ABC
+		lineageTag: <LT>
+
+	measure 'ABC Band C' =
+			IF ( NOT ISBLANK ( [ABC Class] ), 1 )
+		displayFolder: KPI\ABC
+		lineageTag: <LT>
+
+	measure 'ABC Tag A' =
+			VAR Cut = [ABC A Cut]
+			VAR CurrentPct = [ABC Cumulative %]
+			VAR Ord = SELECTEDVALUE ( '<DIM_PARAM>'[<DIM_PARAM> Order], 0 )
+			VAR LastPct = SWITCH (
+			    Ord,
+			    0, VAR T = CALCULATETABLE ( ADDCOLUMNS ( SUMMARIZE ( '<FACT_TABLE>', '<DIM_TABLE_1>'[<DIM_COLUMN_1>] ), "@D", [<BASE_MEASURE>] ), ALLSELECTED ( '<DIM_TABLE_1>' ) )
+			        VAR AllD = CALCULATE ( [<BASE_MEASURE>], ALLSELECTED ( '<DIM_TABLE_1>' ) )
+			        VAR P = ADDCOLUMNS ( T, "@Pct", VAR c = [@D] RETURN MIN ( DIVIDE ( SUMX ( FILTER ( T, [@D] >= c ), [@D] ), AllD ), 1 ) )
+			        RETURN MAXX ( FILTER ( P, [@Pct] <= Cut ), [@Pct] ),
+			    1, VAR T = CALCULATETABLE ( ADDCOLUMNS ( SUMMARIZE ( '<FACT_TABLE>', '<DIM_TABLE_2>'[<DIM_COLUMN_2>] ), "@D", [<BASE_MEASURE>] ), ALLSELECTED ( '<DIM_TABLE_2>' ) )
+			        VAR AllD = CALCULATE ( [<BASE_MEASURE>], ALLSELECTED ( '<DIM_TABLE_2>' ) )
+			        VAR P = ADDCOLUMNS ( T, "@Pct", VAR c = [@D] RETURN MIN ( DIVIDE ( SUMX ( FILTER ( T, [@D] >= c ), [@D] ), AllD ), 1 ) )
+			        RETURN MAXX ( FILTER ( P, [@Pct] <= Cut ), [@Pct] ),
+			    2, VAR T = CALCULATETABLE ( ADDCOLUMNS ( SUMMARIZE ( '<FACT_TABLE>', '<FACT_TABLE>'[<DIM_COLUMN_3>] ), "@D", [<BASE_MEASURE>] ), ALLSELECTED ( '<FACT_TABLE>'[<DIM_COLUMN_3>] ) )
+			        VAR AllD = CALCULATE ( [<BASE_MEASURE>], ALLSELECTED ( '<FACT_TABLE>'[<DIM_COLUMN_3>] ) )
+			        VAR P = ADDCOLUMNS ( T, "@Pct", VAR c = [@D] RETURN MIN ( DIVIDE ( SUMX ( FILTER ( T, [@D] >= c ), [@D] ), AllD ), 1 ) )
+			        RETURN MAXX ( FILTER ( P, [@Pct] <= Cut ), [@Pct] )
+			)
+			RETURN IF ( NOT ISBLANK ( CurrentPct ) && CurrentPct = LastPct, 0 )
+		formatString: 0
+		displayFolder: KPI\ABC
+		lineageTag: <LT>
+
+	measure 'ABC Tag B' =
+			VAR Cut = [ABC B Cut]
+			VAR CurrentPct = [ABC Cumulative %]
+			VAR Ord = SELECTEDVALUE ( '<DIM_PARAM>'[<DIM_PARAM> Order], 0 )
+			VAR LastPct = SWITCH (
+			    Ord,
+			    0, VAR T = CALCULATETABLE ( ADDCOLUMNS ( SUMMARIZE ( '<FACT_TABLE>', '<DIM_TABLE_1>'[<DIM_COLUMN_1>] ), "@D", [<BASE_MEASURE>] ), ALLSELECTED ( '<DIM_TABLE_1>' ) )
+			        VAR AllD = CALCULATE ( [<BASE_MEASURE>], ALLSELECTED ( '<DIM_TABLE_1>' ) )
+			        VAR P = ADDCOLUMNS ( T, "@Pct", VAR c = [@D] RETURN MIN ( DIVIDE ( SUMX ( FILTER ( T, [@D] >= c ), [@D] ), AllD ), 1 ) )
+			        RETURN MAXX ( FILTER ( P, [@Pct] <= Cut ), [@Pct] ),
+			    1, VAR T = CALCULATETABLE ( ADDCOLUMNS ( SUMMARIZE ( '<FACT_TABLE>', '<DIM_TABLE_2>'[<DIM_COLUMN_2>] ), "@D", [<BASE_MEASURE>] ), ALLSELECTED ( '<DIM_TABLE_2>' ) )
+			        VAR AllD = CALCULATE ( [<BASE_MEASURE>], ALLSELECTED ( '<DIM_TABLE_2>' ) )
+			        VAR P = ADDCOLUMNS ( T, "@Pct", VAR c = [@D] RETURN MIN ( DIVIDE ( SUMX ( FILTER ( T, [@D] >= c ), [@D] ), AllD ), 1 ) )
+			        RETURN MAXX ( FILTER ( P, [@Pct] <= Cut ), [@Pct] ),
+			    2, VAR T = CALCULATETABLE ( ADDCOLUMNS ( SUMMARIZE ( '<FACT_TABLE>', '<FACT_TABLE>'[<DIM_COLUMN_3>] ), "@D", [<BASE_MEASURE>] ), ALLSELECTED ( '<FACT_TABLE>'[<DIM_COLUMN_3>] ) )
+			        VAR AllD = CALCULATE ( [<BASE_MEASURE>], ALLSELECTED ( '<FACT_TABLE>'[<DIM_COLUMN_3>] ) )
+			        VAR P = ADDCOLUMNS ( T, "@Pct", VAR c = [@D] RETURN MIN ( DIVIDE ( SUMX ( FILTER ( T, [@D] >= c ), [@D] ), AllD ), 1 ) )
+			        RETURN MAXX ( FILTER ( P, [@Pct] <= Cut ), [@Pct] )
+			)
+			RETURN IF ( NOT ISBLANK ( CurrentPct ) && CurrentPct = LastPct, 0 )
+		formatString: 0
+		displayFolder: KPI\ABC
+		lineageTag: <LT>
+
+	measure 'ABC Tag C' =
+			VAR Cut = 1
+			VAR CurrentPct = [ABC Cumulative %]
+			VAR Ord = SELECTEDVALUE ( '<DIM_PARAM>'[<DIM_PARAM> Order], 0 )
+			VAR LastPct = SWITCH (
+			    Ord,
+			    0, VAR T = CALCULATETABLE ( ADDCOLUMNS ( SUMMARIZE ( '<FACT_TABLE>', '<DIM_TABLE_1>'[<DIM_COLUMN_1>] ), "@D", [<BASE_MEASURE>] ), ALLSELECTED ( '<DIM_TABLE_1>' ) )
+			        VAR AllD = CALCULATE ( [<BASE_MEASURE>], ALLSELECTED ( '<DIM_TABLE_1>' ) )
+			        VAR P = ADDCOLUMNS ( T, "@Pct", VAR c = [@D] RETURN MIN ( DIVIDE ( SUMX ( FILTER ( T, [@D] >= c ), [@D] ), AllD ), 1 ) )
+			        RETURN MAXX ( FILTER ( P, [@Pct] <= Cut ), [@Pct] ),
+			    1, VAR T = CALCULATETABLE ( ADDCOLUMNS ( SUMMARIZE ( '<FACT_TABLE>', '<DIM_TABLE_2>'[<DIM_COLUMN_2>] ), "@D", [<BASE_MEASURE>] ), ALLSELECTED ( '<DIM_TABLE_2>' ) )
+			        VAR AllD = CALCULATE ( [<BASE_MEASURE>], ALLSELECTED ( '<DIM_TABLE_2>' ) )
+			        VAR P = ADDCOLUMNS ( T, "@Pct", VAR c = [@D] RETURN MIN ( DIVIDE ( SUMX ( FILTER ( T, [@D] >= c ), [@D] ), AllD ), 1 ) )
+			        RETURN MAXX ( FILTER ( P, [@Pct] <= Cut ), [@Pct] ),
+			    2, VAR T = CALCULATETABLE ( ADDCOLUMNS ( SUMMARIZE ( '<FACT_TABLE>', '<FACT_TABLE>'[<DIM_COLUMN_3>] ), "@D", [<BASE_MEASURE>] ), ALLSELECTED ( '<FACT_TABLE>'[<DIM_COLUMN_3>] ) )
+			        VAR AllD = CALCULATE ( [<BASE_MEASURE>], ALLSELECTED ( '<FACT_TABLE>'[<DIM_COLUMN_3>] ) )
+			        VAR P = ADDCOLUMNS ( T, "@Pct", VAR c = [@D] RETURN MIN ( DIVIDE ( SUMX ( FILTER ( T, [@D] >= c ), [@D] ), AllD ), 1 ) )
+			        RETURN MAXX ( FILTER ( P, [@Pct] <= Cut ), [@Pct] )
+			)
+			RETURN IF ( NOT ISBLANK ( CurrentPct ) && CurrentPct = LastPct, 0 )
+		formatString: 0
+		displayFolder: KPI\ABC
+		lineageTag: <LT>
+

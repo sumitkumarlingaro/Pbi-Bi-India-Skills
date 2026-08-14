@@ -21,7 +21,7 @@ needed, a `templates/` folder with TMDL / PBIR JSON / theme assets.
 | **comparison-line-chart** | Year-over-year comparison line chart with previous-year markers and error-bar connectors |
 | **TrendnMonths** | Dynamic trailing-N-months trend line chart — user picks a reference month-year and a lookback length |
 | **pbi-trend-period-comparison** | Trend visual with period-over-period comparison |
-| **pareto-abc-chart** | Pareto / ABC classification chart |
+| **pareto-abc-chart** | Pareto / ABC classification chart (SQLBI dynamic DAX pattern) — threshold-scheme slicer + classify-by field parameter, classes recompute with selection |
 | **seasonality-heatmap-matrix** | Month × year seasonality heatmap matrix |
 | **New and Returning Customers** | Runs entire DAX Pattern browsing each customer and build a matrix on Lost, returning and new customers following recommended SQBI approach - https://www.daxpatterns.com/new-and-returning-customers/ |
 | **field-parameter-switcher** | Field parameter table for dynamic metric/dimension switching |
