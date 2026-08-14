@@ -257,6 +257,12 @@ translated to TMDL here since every other skill in this repo targets PBIP+TMDL):
 ## Universal model conventions (apply in EVERY skill)
 
 - **DAX table names ALWAYS in single quotes**: `'Dataset'[Product]`, `DISTINCT('Dataset'[Product])` — never unquoted, even for single-word names.
+- **DAX measure/column references inside `[...]` NEVER get single quotes around the name** — quotes are
+  a TABLE-name device only. `[# New Customers]`, `[Sales Amount]`, `[Date Lost Customer]` are correct;
+  `['# New Customers']`, `['Sales Amount']` are NOT valid DAX and can fail to evaluate (seen with
+  `VAR NewCustomers = ['# New Customers']` in this skill — fix is `VAR NewCustomers = [# New Customers]`).
+  Only `'Table Name'[Column]` (table quoted, column/measure bare) is ever valid — never quote what's
+  inside the brackets themselves, in any measure, calculated column or calculated table expression.
 - **Table naming**: dimension tables = `Dim_<Name>` (e.g. `Dim_Product`), fact tables = `Fact_<Name>`. Never `<Name>_Dim` or unprefixed.
 - TMDL calc tables from `DISTINCT('T'[Col])`: column def needs `isNameInferred` + `sourceColumn: T[Col]` (qualified, unquoted in sourceColumn metadata only), no `dataType` line — else "invalid column ID" on load.
 - Measure names ASCII-only (use `UNICHAR()` for arrows); color measures return hex literals only; `Measures` is reserved — use `_Measures`.

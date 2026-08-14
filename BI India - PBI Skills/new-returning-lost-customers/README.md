@@ -25,6 +25,23 @@ Customers` side by side — view the image before building.
 - Builds a Customer dimension and/or a calendar table if the model doesn't already have one.
 - Wires up all required relationships and adds a Year/Month matrix visual to a report page.
 
+## Lifecycle events explained
+
+Every customer transaction row carries forward two calculated dates (`TemporarilyLostDate`,
+`RecoveredDate`) that define the customer's lifecycle state at that point in time:
+
+| Event | Meaning |
+|---|---|
+| **New** | First-ever purchase falls in the selected period. |
+| **Lost** | No purchase for `<LOST_MONTHS_OFFSET>` (default 2) months after the customer's *overall last* transaction — a permanent-looking churn as of now. |
+| **Returning** | Active this period, but not "New" this period (total distinct customers minus new customers). |
+| **Temporarily Lost** | The customer went `<LOST_MONTHS_OFFSET>` (default 2)+ months silent at some point *mid-history* — a provisional/soft churn state, not necessarily their final gap. |
+| **Recovered** | Came back and made another purchase after being Temporarily Lost — `RecoveredDate` is the date of that next purchase. |
+
+Unlike New/Lost (typically one-time-per-customer events tied to their first/last transaction),
+**Temporarily Lost** and **Recovered** can occur **multiple times per customer** across their
+history — each gap-then-return pair produces its own event row.
+
 ## When to use it
 
 - Track customer acquisition, churn and win-back over any time grain.

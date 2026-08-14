@@ -56,7 +56,7 @@
 	measure '<SALES_NEW_MEASURE>' = ```
 
 			CALCULATE (
-			    ['<BASE_SALES_MEASURE>'],
+			    [<BASE_SALES_MEASURE>],
 			    KEEPFILTERS ( '<CUSTOMER_EVENTS_TABLE>'[Event] = "New" ),
 			    CROSSFILTER (
 			        '<CUSTOMER_EVENTS_TABLE>'[<CUSTOMER_KEY_COLUMN>],
@@ -70,10 +70,10 @@
 	/// Customers active in the period who are not "New" this period: total distinct customers minus new customers.
 	measure '<COUNT_RETURNING_MEASURE>' = ```
 
-			VAR NewCustomers = ['<COUNT_NEW_MEASURE>']
+			VAR NewCustomers = [<COUNT_NEW_MEASURE>]
 			VAR NumberOfCustomers =
 			    CALCULATE (
-			        ['<COUNT_CUSTOMERS_MEASURE>'],
+			        [<COUNT_CUSTOMERS_MEASURE>],
 			        ALLEXCEPT ( '<FACT_TABLE>', '<CALENDAR_TABLE>', '<CUSTOMER_TABLE>' )
 			    )
 			VAR ReturningCustomers =
@@ -89,8 +89,8 @@
 	/// Sales from returning customers: total sales minus sales attributable to new customers.
 	measure '<SALES_RETURNING_MEASURE>' = ```
 
-			VAR SalesAmount = ['<BASE_SALES_MEASURE>']
-			VAR SalesNewCustomers = ['<SALES_NEW_MEASURE>']
+			VAR SalesAmount = [<BASE_SALES_MEASURE>]
+			VAR SalesNewCustomers = [<SALES_NEW_MEASURE>]
 			VAR SalesReturningCustomers =
 			    SalesAmount - SalesNewCustomers
 			VAR Result =
@@ -144,7 +144,7 @@
 	measure '<SALES_RECOVERED_MEASURE>' = ```
 
 			CALCULATE (
-			    ['<BASE_SALES_MEASURE>'],
+			    [<BASE_SALES_MEASURE>],
 			    KEEPFILTERS ( '<CUSTOMER_EVENTS_TABLE>'[Event] = "Recovered" ),
 			    CROSSFILTER (
 			        '<CUSTOMER_EVENTS_TABLE>'[<CUSTOMER_KEY_COLUMN>],
