@@ -192,7 +192,13 @@ translated to TMDL here since every other skill in this repo targets PBIP+TMDL):
   UNQUALIFIED with quotes in `sourceColumn`, e.g. `Sales[CustomerKey]` not `'Sales'[CustomerKey]`)
   and no `dataType` line — matches the universal convention below.
 - Calculated columns on a physical table (`TemporarilyLostDate`, `RecoveredDate`) DO declare
-  `dataType` explicitly and use `expression = ```...``` ` (DAX expression, not `sourceColumn`).
+  `dataType` explicitly and attach the DAX expression directly to the `column` line with
+  `column Name = ```...``` ` (triple-backtick block right after `=`), NOT as a separate
+  `expression = ...` property — TMDL has no `expression` keyword for columns and Desktop will
+  fail to load with `UnknownKeyword: 'expression' is neither a property nor an object` if it's
+  used. All other properties (`dataType`, `isHidden`, `formatString`, `lineageTag`, `summarizeBy`,
+  `displayFolder`, `annotation ...`) go on their own indented lines AFTER the closing ``` ` of the
+  expression block, exactly like a plain (non-expression) column's properties.
 - `CustomerEvents`/`CustomerEventsSingleTable` relate to Customer/Calendar the same way a fact
   table would: one relationship on the key column, one on the date column, default (single-
   direction) cardinality — verified against the reference `model.bim`'s `relationships` array,
