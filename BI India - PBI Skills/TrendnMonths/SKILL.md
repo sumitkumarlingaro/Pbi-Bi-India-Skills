@@ -11,6 +11,28 @@ conditionally formatted with a value-based gradient (light at the low end, dark
 at the high end). Reverse-engineered from a working reference project
 ("Last n Months.pbip", Microsoft's `financials` sample data).
 
+## Design Target
+
+![Design target — reproduce this exact look](chart.png)
+
+The output MUST visually match `chart.png` (layout, colors, fonts, spacing,
+slicer arrangement). **View this image with the view tool BEFORE building.**
+Reading of the target:
+
+- Top-left: the reference-period dropdown slicer, labelled with the month-year
+  column name (e.g. `MonthYear`) and showing a single selected value (`Jul-14`).
+- Immediately to its right: the N-months what-if slicer, labelled with the
+  parameter name (e.g. `NMonths`), rendered as a **numeric range slider with the
+  value box above the track** (single-value mode, not a min/max range).
+- Below, occupying the full content width: a white rounded chart card containing
+  the line chart, with the measure name as the title and `by <MONTH_YEAR_COLUMN>`
+  as the subtitle (e.g. "SalesPreviousPeriod" / "by MonthYear").
+- The line itself is a **smooth single series with a light-to-dark gradient
+  stroke** driven by the value-based `FillRule` (lighter at low values, more
+  saturated at high values) — no markers, no data labels, no legend.
+- Chrome is minimal: horizontal gridlines only, no vertical gridlines, no Y-axis
+  line, muted grey axis text.
+
 ## How it works
 
 - **Two calendar tables.** The existing, connected calendar table
@@ -199,3 +221,6 @@ existing page rather than creating one, per Prerequisites.
    `<TREND_MEASURE>`'s value changes across the trailing window.
 7. Selecting the earliest available period still renders a (shorter) trend
    without raising errors.
+8. The rendered page visually matches `chart.png` — slicer arrangement, chart
+   card, gradient line and minimal axis chrome. User verifies in Desktop and
+   screenshots the result as `chart.png`.
