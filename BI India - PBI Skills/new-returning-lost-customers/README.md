@@ -62,7 +62,7 @@ Customers` side by side — view the image before building.
 
 ## Setup questions
 
-1. Which table is the sales/transaction fact table.
+1. Which is the main table this analysis should run on (one row per sale/transaction) — asked regardless of naming, never assuming a "Fact_..." or "Sales" table exists.
 2. Which column on that table is the customer key (checked against the Customer dimension first, then confirmed with the user — this one value is substituted across every measure).
 3. Which column on that table is the order/transaction date.
 4. Whether a Customer dimension already exists (and its key column), or whether to build one from the fact table.

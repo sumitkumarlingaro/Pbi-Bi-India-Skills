@@ -4,11 +4,13 @@ Implements the DAX Patterns "New and Returning Customers" pattern
 (https://www.daxpatterns.com/new-and-returning-customers/) in any Power BI model. It classifies
 every customer, in whatever time period the report is sliced to, into one of five lifecycle
 events — **New**, **Lost**, **Returning**, **Temporarily lost**, **Recovered** — using two
-calculated columns on the fact table, four calculated tables (`CustomerEvents`,
+calculated columns on the main transaction table, four calculated tables (`CustomerEvents`,
 `CustomerEventsSingleTable`, a Temporarily-Lost-Dates staging table and a Recovered-Dates staging
-table), and a full set of counting/sales measures. The pattern is fact-table agnostic: it only
-needs a customer key column, an order-date column, a Customer dimension and a calendar table —
-the skill scans the model for these first and asks the user to confirm or fills the gaps.
+table), and a full set of counting/sales measures. The pattern is table-naming agnostic: it works
+on whichever table holds one row per sale/transaction, no matter what it's called (it does not
+need to be named "Fact_..." or "Sales") — the skill scans the model for a customer key column, an
+order-date column, a Customer dimension and a calendar table first and asks the user to confirm
+or fills the gaps.
 
 ### Design Target
 ![Design target — reproduce this exact look](chart.png)
@@ -24,18 +26,20 @@ reference measure logic below.
 
 - PBIP project in **PBIR + TMDL** format (`<Report>.SemanticModel/definition/tables/*.tmdl`,
   `<Report>.Report/definition/pages/...`).
-- A fact/transaction table with one row per sale, holding a customer key column and an order-date
-  column. **Required — cannot be auto-created.**
-- A **Customer dimension** related to the fact table on the customer key. If it doesn't exist, the
+- A **main analysis table** with one row per sale/transaction/order, holding a customer key
+  column and an order-date column — whatever it's called (`Sales`, `Orders`, `Transactions`, a
+  plain business name, etc.). **Required — cannot be auto-created.**
+- A **Customer dimension** related to that table on the customer key. If it doesn't exist, the
   skill builds a minimal one (`templates/customer-dimension-if-missing.tmdl`) as
   `DISTINCT('<FACT_TABLE>'[<CUSTOMER_KEY_COLUMN>])` plus the matching relationship — say so to the
   user and get confirmation before creating it.
-- A **calendar/date table** related to the fact table on the order-date column. If it doesn't
+- A **calendar/date table** related to that table on the order-date column. If it doesn't
   exist, the skill builds a standard one (`templates/calendar-table-if-missing.tmdl` —
   `CALENDARAUTO()` + Year/Month columns). **Only build this if Step 0 confirms no calendar table
   is present — never create a second one if a date table already exists,** even a minimal one.
-- A measures home table to receive the new measures (can be the fact table itself, matching the
-  DAX Patterns reference model, or a dedicated `_Measures` table if the model already uses one).
+- A measures home table to receive the new measures (can be the main analysis table itself,
+  matching the DAX Patterns reference model, or a dedicated `_Measures` table if the model already
+  uses one).
 - Power BI Desktop recent enough to open TMDL/PBIR projects.
 
 ## Setup questions — ask the user first (Step 0)
@@ -43,8 +47,12 @@ reference measure logic below.
 Ask one at a time with `ask_user`. Scan the model (tables, columns, relationships) before asking so
 choices are real candidates, not guesses.
 
-1. **Which table is the sales/transaction fact table?** List candidate tables (many rows, numeric
-   measures already on it, or an obvious "Sales"/"Fact_..." name). → `<FACT_TABLE>`.
+1. **Which is the main table this analysis should run on — the one with one row per
+   sale/transaction/order?** Don't assume it's named "Fact_..." or "Sales" — scan the model for
+   candidate tables (largest row count, numeric quantity/price columns, a date column, a customer
+   key column) and present the real candidates found, even if none of them look like a
+   conventionally-named fact table. Let the user pick regardless of naming. → `<FACT_TABLE>`
+   (internal token only — never require the table to actually be renamed or prefixed).
 2. **Which column in `<FACT_TABLE>` is the customer key?** First check whether a Customer
    dimension already exists in the model and inspect its key column/relationship to the fact
    table; present that column as the recommended default, but always let the user confirm or pick
