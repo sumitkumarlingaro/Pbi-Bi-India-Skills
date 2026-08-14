@@ -25,6 +25,7 @@ needed, a `templates/` folder with TMDL / PBIR JSON / theme assets.
 | **seasonality-heatmap-matrix** | Month × year seasonality heatmap matrix |
 | **New and Returning Customers** | Runs entire DAX Pattern browsing each customer and build a matrix on Lost, returning and new customers following recommended SQBI approach - https://www.daxpatterns.com/new-and-returning-customers/ |
 | **field-parameter-switcher** | Field parameter table for dynamic metric/dimension switching |
+| **parent-child-hierarchies** | Drillable ragged org-chart hierarchy from any self-referencing table (SQLBI PATH pattern) — level columns, rollup KPI measures that hide blank drill rows, stepped matrix |
 | **git-push-pull** | Guides anyone through pulling and pushing changes in any repository — asks which repo, branch and scope, then runs every git command safely |
 
 Run `.\install.ps1 -List` for the authoritative list in your working copy.
