@@ -2,7 +2,7 @@
 
 			VAR TemporarilyLostDate =
 			    CALCULATE (
-			        ['<DATE_TEMPORARY_LOST_MEASURE>'],
+			        [<DATE_TEMPORARY_LOST_MEASURE>],
 			        ALLEXCEPT ( '<FACT_TABLE>', '<FACT_TABLE>'[<ORDER_DATE_COLUMN>], '<FACT_TABLE>'[<CUSTOMER_KEY_COLUMN>] )
 			    )
 			VAR CurrentCustomerKey = '<FACT_TABLE>'[<CUSTOMER_KEY_COLUMN>]
