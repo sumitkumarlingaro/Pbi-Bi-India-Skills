@@ -113,6 +113,8 @@ BI India - PBI Skills/
         workflow.md         master workflow: intake, pipeline, audit rubric, output spec
 install.ps1                 installer (all skills, or -Skill <names>)
 README.md
+SKILLCREATION.md            blueprint every new skill must follow
+GIT-WORKFLOW.md             how to pull the latest skills and push your own
 ```
 
 ## Contributing a new skill
@@ -120,3 +122,8 @@ README.md
 Each skill folder holds a `SKILL.md` plus any `templates/` and `chart.png` design target
 it needs. Add a new folder under `BI India - PBI Skills/` and it is picked up
 automatically by `install.ps1`.
+
+- **`SKILLCREATION.md`** — the mandatory blueprint: required `SKILL.md` sections, the
+  `<TOKEN>` convention, schema rules and the build workflow.
+- **`GIT-WORKFLOW.md`** — how to pull the latest skills and push your own, including
+  what to do if you cloned the repo under its old name.
