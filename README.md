@@ -23,6 +23,7 @@ needed, a `templates/` folder with TMDL / PBIR JSON / theme assets.
 | **pbi-trend-period-comparison** | Trend visual with period-over-period comparison |
 | **pareto-abc-chart** | Pareto / ABC classification chart |
 | **seasonality-heatmap-matrix** | Month × year seasonality heatmap matrix |
+| **New and Returning Customers** | Runs entire DAX Pattern browsing each customer and build a matrix on Lost, returning and new customers following recommended SQBI approach - https://www.daxpatterns.com/new-and-returning-customers/ |
 | **field-parameter-switcher** | Field parameter table for dynamic metric/dimension switching |
 | **git-push-pull** | Guides anyone through pulling and pushing changes in any repository — asks which repo, branch and scope, then runs every git command safely |
 
