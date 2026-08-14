@@ -134,6 +134,11 @@ choices are real candidates, not guesses.
 | `<SHOW_DATE_TEMP_LOST_MEASURE>` | Optional: tooltip helper for `<DATE_TEMP_LOST_MEASURE>` | `Show Temporary Lost` |
 | `<SALES_LOST_ROLLING_MEASURE>` | Optional: trailing `<ROLLING_MONTHS>`-month sales from lost customers | `Sales Lost Customers (12M)` |
 | `<MATRIX_VISUAL_ID>` | Unique 20-char lowercase hex id for the matrix visual | `4d558f2487706158d633` |
+| `<CUSTOMER_NAME_COLUMN>` | Customer name column on `<CUSTOMER_TABLE>` (optional slicer) | `Customer Name` |
+| `<CALENDAR_MONTH_NAME_COLUMN>` | Month name column on `<CALENDAR_TABLE>` (optional slicer, distinct from the numeric `<CALENDAR_MONTH_COLUMN>` used for matrix sort order) | `Month Name` |
+| `<CUSTOMER_SLICER_VISUAL_ID>` | Unique 20-char lowercase hex id for the Customer Name slicer visual | `a1e2c3d4b5f607182930` |
+| `<YEAR_SLICER_VISUAL_ID>` | Unique 20-char lowercase hex id for the Year slicer visual | `b2f3d4e5c6071829304a` |
+| `<MONTH_SLICER_VISUAL_ID>` | Unique 20-char lowercase hex id for the Month Name slicer visual | `c3041e5f6d182930415b` |
 | `<LT_01>..<LT_26>` | Fresh lineageTag GUID per new column/table (generate one per placeholder, never reuse) | `a1b2c3d4-...` |
 | `<REL_EVENTS_CUSTOMER>`, `<REL_EVENTS_DATE>`, `<REL_EVENTS_SINGLE_CUSTOMER>`, `<REL_EVENTS_SINGLE_DATE>`, `<REL_FACT_DATE>`, `<REL_FACT_CUSTOMER>` | Fresh relationship GUIDs | `9f1c2e3a-...` |
 
@@ -224,14 +229,21 @@ translated to TMDL here since every other skill in this repo targets PBIP+TMDL):
 10. [templates/model-table-refs.tmdl](templates/model-table-refs.tmdl) — append the `ref table` lines into `<MODEL_FILE>`. The Customer/Calendar ref lines are conditional on steps 1/2 having been applied.
 11. [templates/relationships.tmdl](templates/relationships.tmdl) — append into `<RELATIONSHIPS_FILE>` (create the file if the model has none yet). The four `CustomerEvents`/`CustomerEventsSingleTable` relationships are always required; the fact→calendar and fact→customer relationships are conditional on steps 1/2.
 12. [templates/customer-lifecycle-matrix.json](templates/customer-lifecycle-matrix.json) — create `<PAGE_FOLDER>/visuals/<MATRIX_VISUAL_ID>/visual.json`, a matrix by `<CALENDAR_YEAR_COLUMN>`/`<CALENDAR_MONTH_COLUMN>` with all six counting measures as values, matching the reference PBIX's "Sample New and Returning"/"Sample Recovered" pages. Reuse an existing page or create a new one and register it in `pages.json`.
+13. **OPTIONAL** — filter slicers above the matrix:
+    - [templates/customer-name-slicer.json](templates/customer-name-slicer.json) — create `<PAGE_FOLDER>/visuals/<CUSTOMER_SLICER_VISUAL_ID>/visual.json`, a slicer on `<CUSTOMER_TABLE>[<CUSTOMER_NAME_COLUMN>]`.
+    - [templates/year-slicer.json](templates/year-slicer.json) — create `<PAGE_FOLDER>/visuals/<YEAR_SLICER_VISUAL_ID>/visual.json`, a slicer on `<CALENDAR_TABLE>[<CALENDAR_YEAR_COLUMN>]`.
+    - [templates/month-name-slicer.json](templates/month-name-slicer.json) — create `<PAGE_FOLDER>/visuals/<MONTH_SLICER_VISUAL_ID>/visual.json`, a slicer on `<CALENDAR_TABLE>[<CALENDAR_MONTH_NAME_COLUMN>]`.
+    - All three are placed in a row above the matrix (`y=20`, `height=110`), left-to-right at `x=96`/`516`/`836`, so they sit directly above the matrix's `y=150` top edge without overlapping it. Register each in `pages.json` alongside the matrix visual.
 
 ## Composition notes
 
-- Every new table/column from steps 1–7 is hidden (`isHidden`) — only the measures from steps 8–9
-  and the matrix from step 12 are user-facing.
+- Every new table/column from steps 1–7 is hidden (`isHidden`) — only the measures from steps 8–9,
+  the matrix from step 12, and the slicers from step 13 are user-facing.
 - The matrix (step 12) targets a page with free space from `y=150`, size `1240×560` (matches the
   1920×1080 canvas convention used across this repo's skills, scaled to the reference project's
   1280×720 pages if the report still uses the legacy page size).
+- The slicers (step 13) occupy `y=20` to `y=130`, leaving a clear gap before the matrix's `y=150`
+  top edge — do not resize the matrix upward into that gap.
 - If both `<CUSTOMER_EVENTS_TABLE>` and `<CUSTOMER_EVENTS_SINGLE_TABLE>` are built, only one needs
   to be referenced by any given visual/measure — keep both in the model as documented alternatives
   (matches the reference project, which ships both).
