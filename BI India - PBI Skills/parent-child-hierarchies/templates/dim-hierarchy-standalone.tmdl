@@ -1,0 +1,55 @@
+/// CREATE as Dim_<HIER_TABLE_SHORT>.tmdl ONLY in Mode B (model has NO parent-child table —
+/// build a sample/manual org table as a calculated constructor table).
+/// One tuple per node: (key, parent key, name); root uses BLANK() as parent.
+/// SELECTCOLUMNS over a tuple constructor is used (NOT DATATABLE) so BLANK() parent keys work.
+/// After creating: add `ref table <HIER_TABLE>` in model.tmdl BEFORE `ref cultureInfo`,
+/// then append hierarchy-columns.tmdl content before the `partition` line, and add the
+/// relationship from relationship.tmdl-snippet. Fresh GUID per <LT_nn>, fresh 32-hex <PBI_ID>.
+
+table <HIER_TABLE>
+	lineageTag: <LT_08>
+
+	column <CHILD_KEY_COL>
+		isHidden
+		formatString: 0
+		lineageTag: <LT_09>
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [<CHILD_KEY_COL>]
+
+		annotation SummarizationSetBy = Automatic
+
+	column <PARENT_KEY_COL>
+		isHidden
+		formatString: 0
+		lineageTag: <LT_10>
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [<PARENT_KEY_COL>]
+
+		annotation SummarizationSetBy = Automatic
+
+	column <NAME_COL>
+		isHidden
+		lineageTag: <LT_11>
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [<NAME_COL>]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition <HIER_TABLE> = calculated
+		mode: import
+		source =
+				SELECTCOLUMNS(
+				    {
+				        (1, BLANK(), "<ROOT_NODE_NAME>"),
+				        (2, 1, "<NODE_NAME>"),
+				        (<NODE_KEY>, <NODE_PARENT_KEY>, "<NODE_NAME>")
+				    },
+				    "<CHILD_KEY_COL>", [Value1],
+				    "<PARENT_KEY_COL>", [Value2],
+				    "<NAME_COL>", [Value3]
+				)
+
+	annotation PBI_Id = <PBI_ID>

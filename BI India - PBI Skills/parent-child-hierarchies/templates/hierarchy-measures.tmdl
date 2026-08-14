@@ -1,0 +1,26 @@
+/// APPEND into the measures table <MEASURES_TABLE>.tmdl as sibling measures (before `column Value`).
+/// The `ISINSCOPE` sum MUST list every LevelN column, 1..<LEVEL_COUNT> — one line per level.
+/// Repeat the '<PC_MEASURE_K>' block once per selected KPI (<BASE_MEASURE_K>).
+/// Generate a fresh GUID for every <LT_nn>.
+
+	measure '<ROW_DEPTH_MEASURE>' =
+			MAX('<HIER_TABLE>'[<DEPTH_COL>])
+		formatString: 0
+		isHidden
+		displayFolder: KPI\Hierarchy
+		lineageTag: <LT_04>
+
+	measure '<BROWSE_DEPTH_MEASURE>' =
+			ISINSCOPE('<HIER_TABLE>'[Level1])
+			    + ISINSCOPE('<HIER_TABLE>'[Level2])
+			    + ISINSCOPE('<HIER_TABLE>'[Level<N>])
+		formatString: 0
+		isHidden
+		displayFolder: KPI\Hierarchy
+		lineageTag: <LT_05>
+
+	measure '<PC_MEASURE_K>' =
+			IF([<BROWSE_DEPTH_MEASURE>] <= [<ROW_DEPTH_MEASURE>], [<BASE_MEASURE_K>])
+		formatString: #,0
+		displayFolder: KPI\Hierarchy
+		lineageTag: <LT_3K>

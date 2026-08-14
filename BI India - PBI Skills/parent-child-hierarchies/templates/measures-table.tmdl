@@ -1,0 +1,30 @@
+/// CREATE as <MEASURES_TABLE>.tmdl ONLY when the project has no measures table yet.
+/// Add one base '<BASE_MEASURE_K>' block per selected KPI, then paste hierarchy-measures.tmdl
+/// content before `column Value`. Add `ref table <MEASURES_TABLE>` in model.tmdl
+/// (after the last `ref table`, BEFORE `ref cultureInfo`).
+/// Generate a fresh GUID for every <LT_nn> and a fresh 32-char hex for <PBI_ID>.
+
+table <MEASURES_TABLE>
+	lineageTag: <LT_06>
+
+	measure '<BASE_MEASURE_K>' =
+			<BASE_MEASURE_DAX_K>
+		formatString: #,0
+		displayFolder: KPI
+		lineageTag: <LT_4K>
+
+	column Value
+		isHidden
+		formatString: 0
+		lineageTag: <LT_07>
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Value]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition <MEASURES_TABLE> = calculated
+		mode: import
+		source = {BLANK()}
+
+	annotation PBI_Id = <PBI_ID>

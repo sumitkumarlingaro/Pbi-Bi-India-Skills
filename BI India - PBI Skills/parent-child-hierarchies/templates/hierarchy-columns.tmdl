@@ -1,0 +1,43 @@
+/// APPEND into the existing hierarchy table <HIER_TABLE>.tmdl, BEFORE its `partition` line.
+/// Repeat the `column Level<N>` block once per level, N = 1..<LEVEL_COUNT>.
+/// Repeat the `level Level<N>` block inside the hierarchy the same way.
+/// Generate a fresh GUID for every <LT_nn>.
+
+	column <PATH_COL> = PATH('<HIER_TABLE>'[<CHILD_KEY_COL>], '<HIER_TABLE>'[<PARENT_KEY_COL>])
+		dataType: string
+		isDataTypeInferred
+		isHidden
+		lineageTag: <LT_01>
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column <DEPTH_COL> = PATHLENGTH('<HIER_TABLE>'[<PATH_COL>])
+		dataType: int64
+		formatString: 0
+		isDataTypeInferred
+		isHidden
+		lineageTag: <LT_02>
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Level<N> =
+			VAR LevelNumber = <N>
+			VAR LevelKey = PATHITEM('<HIER_TABLE>'[<PATH_COL>], LevelNumber, INTEGER)
+			VAR LevelName = LOOKUPVALUE('<HIER_TABLE>'[<NAME_COL>], '<HIER_TABLE>'[<CHILD_KEY_COL>], LevelKey)
+			RETURN LevelName
+		dataType: string
+		isDataTypeInferred
+		isHidden
+		lineageTag: <LT_1N>
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	hierarchy <HIERARCHY_NAME>
+		lineageTag: <LT_03>
+
+		level Level<N>
+			lineageTag: <LT_2N>
+			column: Level<N>

@@ -1,0 +1,9 @@
+/// APPEND into definition\relationships.tmdl ONLY if no relationship already exists
+/// between the fact table and the hierarchy table. Skip when Desktop auto-detected one.
+/// <REL_NAME> = fresh GUID. Leaf-join column pair depends on the mode:
+///   Mode A (real key): fact key column -> hierarchy child key column
+///   Mode B (name join): fact name/label column -> hierarchy name column
+
+relationship <REL_NAME>
+	fromColumn: <FACT_TABLE>.<FACT_JOIN_COL>
+	toColumn: <HIER_TABLE>.<HIER_JOIN_COL>
