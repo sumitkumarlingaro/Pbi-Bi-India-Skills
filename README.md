@@ -24,6 +24,7 @@ needed, a `templates/` folder with TMDL / PBIR JSON / theme assets.
 | **pareto-abc-chart** | Pareto / ABC classification chart |
 | **seasonality-heatmap-matrix** | Month × year seasonality heatmap matrix |
 | **field-parameter-switcher** | Field parameter table for dynamic metric/dimension switching |
+| **git-push-pull** | Guides anyone through pulling and pushing changes in any repository — asks which repo, branch and scope, then runs every git command safely |
 
 Run `.\install.ps1 -List` for the authoritative list in your working copy.
 Each skill folder has its own `README.md` with full detail — what it creates, prerequisites, setup questions and templates.

@@ -51,8 +51,13 @@ $installed = 0
 foreach ($s in $selected) {
     $dst = Join-Path $targetRoot $s.Name
     New-Item -ItemType Directory -Path $dst -Force | Out-Null
-    Copy-Item -LiteralPath (Join-Path $s.FullName '*') -Destination $dst -Recurse -Force
-    Write-Host "Installed $($s.Name) -> $dst"
+    # -Path, not -LiteralPath: the trailing wildcard must expand to the folder contents.
+    Get-ChildItem -LiteralPath $s.FullName -Force | ForEach-Object {
+        Copy-Item -LiteralPath $_.FullName -Destination $dst -Recurse -Force
+    }
+    $copied = @(Get-ChildItem -LiteralPath $dst -Recurse -File -Force).Count
+    if ($copied -eq 0) { throw "Copied 0 files for skill '$($s.Name)' - check $($s.FullName)" }
+    Write-Host "Installed $($s.Name) -> $dst ($copied file(s))"
     $installed++
 }
 
