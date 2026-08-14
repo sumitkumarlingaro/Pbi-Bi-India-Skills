@@ -82,4 +82,4 @@ Copy this block verbatim into every SKILL.md:
 5. Build the artifacts in the End project (testbed) to match the sample image, validate JSON, ask the user to test in Desktop.
 6. After user confirms: resync templates from the working files, **re-tokenize completely**, write SKILL.md per this blueprint, ask the user for a `chart.png` screenshot if not already provided.
 7. Keep skills ONLY in `BI India - PBI Skills` — there is no `.copilot`/`.claude` copy in the repo. Distribution happens through `install.ps1`, which copies each skill folder into `%USERPROFILE%\.copilot\skills\`.
-8. Add a `README.md` to the skill folder (summary, what it does, prerequisites, artifacts created, setup questions, file map, limitations), then commit and push following `GIT-WORKFLOW.md`.
+8. Add a `README.md` to the skill folder (summary, what it does, prerequisites, artifacts created, setup questions, file map, limitations), add the skill's row to the **root `README.md` skills table**, then commit and push following `GIT-WORKFLOW.md`.
