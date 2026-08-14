@@ -1,0 +1,31 @@
+table 'Heat KPI'
+	lineageTag: 8f9facf7-fec0-424d-b18b-f7b9d51aa6ef
+
+	column KPI
+		lineageTag: c36f6e60-6c58-4817-972c-5391214925e7
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'KPI Order'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'KPI Order'
+		isHidden
+		formatString: 0
+		lineageTag: be0799f9-47ee-4645-8bd0-61ab1511bca7
+		summarizeBy: none
+		sourceColumn: [Value2]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Heat KPI' = calculated
+		mode: import
+		source =
+				{
+				    ("<KPI_1>", 0),
+				    ("<KPI_2>", 1),
+				    ("<KPI_3>", 2)
+				}
+
+	annotation PBI_Id = 84418a00039640c9a41c66bce6aab10f
+

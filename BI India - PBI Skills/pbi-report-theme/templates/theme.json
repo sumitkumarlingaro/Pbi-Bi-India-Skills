@@ -1,0 +1,287 @@
+{
+  "name": "<RR_FILE_NAME_NO_EXT>",
+  "$schema": "https://raw.githubusercontent.com/microsoft/powerbi-desktop-samples/main/Report%20Theme%20JSON%20Schema/reportThemeSchema-2.114.json",
+  "dataColors": [
+    "<DATA_COLOR_1>",
+    "<DATA_COLOR_2>",
+    "<DATA_COLOR_3>",
+    "<DATA_COLOR_4>",
+    "<DATA_COLOR_5>",
+    "<DATA_COLOR_6>",
+    "<DATA_COLOR_7>",
+    "<DATA_COLOR_8>"
+  ],
+  "foreground": "<TITLE_COLOR>",
+  "background": "<CARD_COLOR>",
+  "tableAccent": "<ACCENT_COLOR>",
+  "good": "<GOOD_COLOR>",
+  "bad": "<BAD_COLOR>",
+  "neutral": "<NEUTRAL_COLOR>",
+  "minimum": "<DATA_COLOR_8>",
+  "center": "<DATA_COLOR_3>",
+  "maximum": "<ACCENT_COLOR>",
+  "textClasses": {
+    "title": {
+      "fontFace": "<FONT_FAMILY_BOLD>",
+      "fontSize": <TITLE_SIZE>,
+      "color": "<TITLE_COLOR>"
+    },
+    "header": {
+      "fontFace": "<FONT_FAMILY_BOLD>",
+      "fontSize": 14,
+      "color": "<TITLE_COLOR>"
+    },
+    "label": {
+      "fontFace": "<FONT_FAMILY>",
+      "fontSize": <LABEL_SIZE>,
+      "color": "<LABEL_COLOR>"
+    },
+    "callout": {
+      "fontFace": "<FONT_FAMILY_BOLD>",
+      "fontSize": 28,
+      "color": "<TITLE_COLOR>"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "show": true,
+            "color": { "solid": { "color": "<CARD_COLOR>" } },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": { "solid": { "color": "<GRIDLINE_COLOR>" } },
+            "radius": <CORNER_RADIUS>
+          }
+        ],
+        "dropShadow": [
+          {
+            "show": true,
+            "preset": "Center",
+            "shadowBlur": <SHADOW_BLUR>,
+            "shadowSpread": <SHADOW_SPREAD>,
+            "shadowDistance": 0,
+            "angle": 0,
+            "transparency": <SHADOW_TRANSPARENCY>,
+            "color": { "solid": { "color": "#000000" } }
+          }
+        ],
+        "title": [
+          {
+            "show": true,
+            "fontColor": { "solid": { "color": "<TITLE_COLOR>" } },
+            "fontFamily": "<FONT_FAMILY_BOLD>",
+            "fontSize": <TITLE_SIZE>,
+            "alignment": "left",
+            "background": { "solid": { "color": "<CARD_COLOR>" } }
+          }
+        ],
+        "labels": [
+          {
+            "color": { "solid": { "color": "<LABEL_COLOR>" } },
+            "fontFamily": "<FONT_FAMILY>",
+            "fontSize": <LABEL_SIZE>
+          }
+        ],
+        "categoryAxis": [
+          {
+            "labelColor": { "solid": { "color": "<LABEL_COLOR>" } },
+            "fontFamily": "<FONT_FAMILY>",
+            "fontSize": <LABEL_SIZE>,
+            "gridlineColor": { "solid": { "color": "<GRIDLINE_COLOR>" } },
+            "showAxisTitle": false
+          }
+        ],
+        "valueAxis": [
+          {
+            "labelColor": { "solid": { "color": "<LABEL_COLOR>" } },
+            "fontFamily": "<FONT_FAMILY>",
+            "fontSize": <LABEL_SIZE>,
+            "gridlineColor": { "solid": { "color": "<GRIDLINE_COLOR>" } },
+            "gridlineStyle": "dotted",
+            "showAxisTitle": false
+          }
+        ],
+        "legend": [
+          {
+            "labelColor": { "solid": { "color": "<LABEL_COLOR>" } },
+            "fontFamily": "<FONT_FAMILY>",
+            "fontSize": <LABEL_SIZE>,
+            "position": "Top"
+          }
+        ],
+        "outspacePane": [
+          {
+            "backgroundColor": { "solid": { "color": "<SECTION_COLOR>" } },
+            "foregroundColor": { "solid": { "color": "<TITLE_COLOR>" } },
+            "borderColor": { "solid": { "color": "<GRIDLINE_COLOR>" } },
+            "transparency": 0
+          }
+        ],
+        "filterCard": [
+          {
+            "$id": "Applied",
+            "backgroundColor": { "solid": { "color": "<SECTION_COLOR>" } },
+            "foregroundColor": { "solid": { "color": "<TITLE_COLOR>" } }
+          },
+          {
+            "$id": "Available",
+            "backgroundColor": { "solid": { "color": "<CARD_COLOR>" } },
+            "foregroundColor": { "solid": { "color": "<LABEL_COLOR>" } }
+          }
+        ]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": { "solid": { "color": "<CANVAS_COLOR>" } },
+            "transparency": 0
+          }
+        ],
+        "outspace": [
+          {
+            "color": { "solid": { "color": "<CANVAS_COLOR>" } },
+            "transparency": 0
+          }
+        ]
+      }
+    },
+    "card": {
+      "*": {
+        "labels": [
+          {
+            "color": { "solid": { "color": "<TITLE_COLOR>" } },
+            "fontFamily": "<FONT_FAMILY_BOLD>",
+            "fontSize": 28
+          }
+        ],
+        "categoryLabels": [
+          {
+            "show": true,
+            "color": { "solid": { "color": "<LABEL_COLOR>" } },
+            "fontFamily": "<FONT_FAMILY>",
+            "fontSize": <LABEL_SIZE>
+          }
+        ]
+      }
+    },
+    "slicer": {
+      "*": {
+        "background": [
+          {
+            "show": true,
+            "color": { "solid": { "color": "<CARD_COLOR>" } },
+            "transparency": 0
+          }
+        ],
+        "header": [
+          {
+            "show": true,
+            "fontColor": { "solid": { "color": "<TITLE_COLOR>" } },
+            "fontFamily": "<FONT_FAMILY_BOLD>",
+            "textSize": 10
+          }
+        ],
+        "items": [
+          {
+            "fontColor": { "solid": { "color": "<LABEL_COLOR>" } },
+            "background": { "solid": { "color": "<CARD_COLOR>" } },
+            "textSize": <LABEL_SIZE>
+          }
+        ],
+        "dropShadow": [
+          {
+            "show": false
+          }
+        ]
+      }
+    },
+    "lineChart": {
+      "*": {
+        "lineStyles": [
+          {
+            "strokeWidth": 2,
+            "lineChartType": "smooth"
+          }
+        ]
+      }
+    },
+    "barChart": {
+      "*": {
+        "labels": [
+          {
+            "show": true,
+            "color": { "solid": { "color": "<LABEL_COLOR>" } }
+          }
+        ]
+      }
+    },
+    "columnChart": {
+      "*": {
+        "labels": [
+          {
+            "show": true,
+            "color": { "solid": { "color": "<LABEL_COLOR>" } }
+          }
+        ]
+      }
+    },
+    "tableEx": {
+      "*": {
+        "columnHeaders": [
+          {
+            "fontColor": { "solid": { "color": "<TITLE_COLOR>" } },
+            "backColor": { "solid": { "color": "<SECTION_COLOR>" } },
+            "fontFamily": "<FONT_FAMILY_BOLD>",
+            "fontSize": <LABEL_SIZE>
+          }
+        ],
+        "values": [
+          {
+            "fontColorPrimary": { "solid": { "color": "<LABEL_COLOR>" } },
+            "backColorPrimary": { "solid": { "color": "<CARD_COLOR>" } },
+            "backColorSecondary": { "solid": { "color": "<SECTION_COLOR>" } },
+            "fontFamily": "<FONT_FAMILY>",
+            "fontSize": <LABEL_SIZE>
+          }
+        ]
+      }
+    },
+    "pivotTable": {
+      "*": {
+        "columnHeaders": [
+          {
+            "fontColor": { "solid": { "color": "<TITLE_COLOR>" } },
+            "backColor": { "solid": { "color": "<SECTION_COLOR>" } },
+            "fontFamily": "<FONT_FAMILY_BOLD>",
+            "fontSize": <LABEL_SIZE>
+          }
+        ],
+        "rowHeaders": [
+          {
+            "fontColor": { "solid": { "color": "<LABEL_COLOR>" } },
+            "backColor": { "solid": { "color": "<CARD_COLOR>" } },
+            "fontFamily": "<FONT_FAMILY>",
+            "fontSize": <LABEL_SIZE>
+          }
+        ],
+        "values": [
+          {
+            "fontColorPrimary": { "solid": { "color": "<LABEL_COLOR>" } },
+            "backColorPrimary": { "solid": { "color": "<CARD_COLOR>" } },
+            "backColorSecondary": { "solid": { "color": "<SECTION_COLOR>" } },
+            "fontFamily": "<FONT_FAMILY>",
+            "fontSize": <LABEL_SIZE>
+          }
+        ]
+      }
+    }
+  }
+}

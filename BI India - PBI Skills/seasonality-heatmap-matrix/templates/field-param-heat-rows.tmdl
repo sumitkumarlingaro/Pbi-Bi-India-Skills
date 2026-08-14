@@ -1,0 +1,50 @@
+table 'Heat Rows'
+	lineageTag: 238c6556-3cb1-4489-96b9-09752412a5ba
+
+	column 'Heat Rows'
+		lineageTag: 4925976b-878f-4fea-b8fb-254fa6352fba
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Heat Rows Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Heat Rows Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Heat Rows Fields'
+		isHidden
+		lineageTag: c32c0782-792e-4918-93e9-367b35b57276
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Heat Rows Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Heat Rows Order'
+		isHidden
+		formatString: 0
+		lineageTag: df4f19ec-ec55-4d50-9e06-237178fda720
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Heat Rows' = calculated
+		mode: import
+		source =
+				
+				{
+				    ("<ROW_LABEL_2>", NAMEOF('<ROW_DIM_TABLE_2>'[<ROW_FIELD_2>]), 0),
+				    ("<ROW_LABEL_3>", NAMEOF('<ROW_DIM_TABLE_3>'[<ROW_FIELD_3>]), 1),
+				    ("<ROW_LABEL_1>", NAMEOF('<FACT_TABLE>'[<ROW_FIELD_1>]), 2)
+				}
+
+	annotation PBI_Id = 999c56b0909148f7b332060eaa054b25
+

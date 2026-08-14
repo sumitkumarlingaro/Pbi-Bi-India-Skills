@@ -1,0 +1,15 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
+  "name": "<GROUP_ID>",
+  "position": {
+    "x": 96,
+    "y": 148,
+    "z": 36000,
+    "height": 243,
+    "width": 269
+  },
+  "visualGroup": {
+    "displayName": "<BASE_MEASURE> Glow Card",
+    "groupMode": "ScaleMode"
+  }
+}

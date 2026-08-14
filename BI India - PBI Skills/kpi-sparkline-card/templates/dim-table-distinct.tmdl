@@ -1,0 +1,17 @@
+table Dim_<ENTITY>
+	lineageTag: <LT_01>
+
+	column <ENTITY_COLUMN>
+		lineageTag: <LT_02>
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: <FACT_TABLE>[<ENTITY_COLUMN>]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_<ENTITY> = calculated
+		mode: import
+		source = DISTINCT('<FACT_TABLE>'[<ENTITY_COLUMN>])
+
+	annotation PBI_Id = 07bb8632da7247a9b1371fdc7832930d
+

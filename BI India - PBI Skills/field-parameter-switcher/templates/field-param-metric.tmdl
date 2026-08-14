@@ -1,0 +1,47 @@
+table '<METRIC_PARAM_TABLE>'
+	lineageTag: 81a7361a-4623-40bc-88c1-a229f7ef4a17
+
+	column '<METRIC_PARAM_TABLE>'
+		lineageTag: 8cbc94e8-5d7e-4027-88bc-ba4931ef506a
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: '<METRIC_PARAM_TABLE> Order'
+
+		relatedColumnDetails
+			groupByColumn: '<METRIC_PARAM_TABLE> Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column '<METRIC_PARAM_TABLE> Fields'
+		isHidden
+		lineageTag: 78bd45bc-a277-48cb-ba0d-c968aa098205
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: '<METRIC_PARAM_TABLE> Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column '<METRIC_PARAM_TABLE> Order'
+		isHidden
+		formatString: 0
+		lineageTag: cf9d2c36-a2dc-4c07-829a-4185fb51a186
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition '<METRIC_PARAM_TABLE>' = calculated
+		mode: import
+		source =
+				{
+				    ("<METRIC_1>", NAMEOF('<MEASURES_TABLE>'[<METRIC_1>]), 0),
+				    ("<METRIC_2>", NAMEOF('<MEASURES_TABLE>'[<METRIC_2>]), 1),
+				    ("<METRIC_3>", NAMEOF('<MEASURES_TABLE>'[<METRIC_3>]), 2)
+				}
+

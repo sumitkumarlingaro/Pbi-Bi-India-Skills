@@ -1,0 +1,49 @@
+table 'Heat Columns'
+	lineageTag: b5157b75-a7a7-4d13-a3a8-08302a6a24e4
+
+	column 'Heat Columns'
+		lineageTag: 544fed33-a09a-4a5d-8976-6e8f94effee1
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Heat Columns Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Heat Columns Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Heat Columns Fields'
+		isHidden
+		lineageTag: 631e15e6-5a29-4ac1-8c52-4450e265918d
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Heat Columns Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Heat Columns Order'
+		isHidden
+		formatString: 0
+		lineageTag: 12683924-7eff-4e71-a72b-2cec0e218b70
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Heat Columns' = calculated
+		mode: import
+		source =
+				{
+				    ("<COL_LABEL_1>", NAMEOF('<CALENDAR_TABLE>'[<COL_FIELD_1>]), 0),
+				    ("<COL_LABEL_2>", NAMEOF('<CALENDAR_TABLE>'[<COL_FIELD_2>]), 1),
+				    ("<COL_LABEL_3>", NAMEOF('<CALENDAR_TABLE>'[<COL_FIELD_3>]), 2)
+				}
+
+	annotation PBI_Id = ad56eb0eb6ea4e8dac3e371fc14e4c64
+

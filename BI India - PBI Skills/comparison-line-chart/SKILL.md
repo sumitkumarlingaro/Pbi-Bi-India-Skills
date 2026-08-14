@@ -1,5 +1,9 @@
 # Skill: Year-over-Year Comparison Line Chart (Power BI Project / PBIP)
 
+![Design target - reproduce this exact look](chart.png)
+
+**`chart.png` is the design target.** View the image before building and match its layout, colors, labels and spacing exactly.
+
 ## Goal
 
 Add a slicer-driven year-over-year comparison line chart to a Power BI project (PBIP) report. The user picks a single fiscal year in a dropdown slicer; the line chart plots the current measure by month and overlays previous-year values as colored markers — green where the current year is higher than previous year, red where it is lower — with vertical error-bar connectors between each previous-year marker and the current-year line. An optional second slicer filters by a business category. The pattern requires a dedicated calendar lookup table related to the fact table, a measure table holding the base measure and three comparison measures, and three report visuals on one page.
@@ -120,3 +124,9 @@ Apply the templates in this order. Target paths are relative to the PBIP project
 6. Line chart: one continuous line for `<BASE_MEASURE>`; previous-year values appear only as markers (no connecting line) colored `<HIGHER_COLOR>` when below the line and `<LOWER_COLOR>` when above it; vertical error bars connect each marker to the current-year line; data labels for the marker series render under (higher) and above (lower) the markers with matching background colors.
 7. Selecting the earliest available year blanks the previous-year markers without errors.
 8. If the category slicer was added, changing category updates both the line and markers consistently.
+
+## Universal model conventions (apply in EVERY skill)
+
+- **DAX table names ALWAYS in single quotes**: `'Dataset'[Product]`, `DISTINCT('Dataset'[Product])` ? never unquoted, even for single-word names.
+- **Table naming**: dimension tables = `Dim_<Name>` (e.g. `Dim_Product`), fact tables = `Fact_<Name>`. Never `<Name>_Dim` or unprefixed.
+- TMDL calc tables from `DISTINCT('T'[Col])`: column def needs `isNameInferred` + `sourceColumn: T[Col]` (qualified, unquoted in sourceColumn metadata only), no `dataType` line ? else "invalid column ID" on load.

@@ -1,106 +1,122 @@
-# PBI Semantic Model Documentation Generator — Agent Skill
+# BI India — Power BI Skills
 
-An agent skill for **GitHub Copilot CLI** and **Claude Code** that generates professional,
-self-contained **HTML + PDF documentation** for Power BI semantic models — from a live
-Power BI Desktop instance or a Fabric workspace — at three depth levels, complete with a
-health audit.
+A library of reusable **GitHub Copilot CLI agent skills** for Power BI work — report
+visuals and layout patterns built against PBIP/PBIR projects, plus an end-to-end
+semantic model documentation generator.
+All skills live in a single folder: **`BI India - PBI Skills/`** — one sub-folder per
+skill, each containing a `SKILL.md` (the instructions the agent follows) and, where
+needed, a `templates/` folder with TMDL / PBIR JSON / theme assets.
 
 ---
 
-## What it does
+## Skills
 
-You say something like *"document my semantic model"* — the skill then:
+| Skill | What it does |
+|---|---|
+| **pbi-semantic-model-doc-generator** | Generates professional HTML + PDF documentation for a Power BI semantic model (Desktop local or Fabric workspace) at three depths, including ER diagram, measure catalog with DAX, Power Query lineage, per-column storage sizes and an 8-dimension health audit |
+| **pbi-report-theme** | Applies the shared design system (colors, fonts, card styling) as a Power BI report theme |
+| **page-layout-navigation** | Builds the standard page shell — left nav rail, top band, content grid |
+| **slicer-pane-collapse** | Adds a collapsible slicer/filter pane with bookmark-driven show/hide |
+| **kpi-sparkline-card** | KPI cards with inline sparkline trend |
+| **comparison-line-chart** | Year-over-year comparison line chart with previous-year markers and error-bar connectors |
+| **TrendnMonths** | Dynamic trailing-N-months trend line chart — user picks a reference month-year and a lookback length |
+| **pbi-trend-period-comparison** | Trend visual with period-over-period comparison |
+| **pareto-abc-chart** | Pareto / ABC classification chart |
+| **seasonality-heatmap-matrix** | Month × year seasonality heatmap matrix |
+| **field-parameter-switcher** | Field parameter table for dynamic metric/dimension switching |
 
-1. **Detects tooling** (Power BI Modeling MCP server preferred) and connects to your model **strictly read-only**.
-2. **Runs a guided intake** (10 questions, one at a time): source type, workspace/directory, model(s), depth levels, alias, output path, audit scope, optional metadata (owner/support contacts, URLs), business context, and theme colors.
-3. **Extracts everything from the live model** — TMDL export, tables, columns, measures with full DAX, relationships, partitions, Power Query M, parameters, RLS/OLS roles, calc groups, row counts, and per-column VertiPaq storage sizes (ALL columns).
-4. **Extracts report bookmarks** from the PBIX/PBIR report definition (read-only zip parse).
-5. **Audits model health** across 8 dimensions (DAX quality, model design, performance, storage, naming/docs, security, PQ hygiene, governance) with scored findings and a Top-5 action list.
-6. **Generates documentation** at up to three depths, then converts each HTML to PDF via headless Microsoft Edge.
+Run `.\install.ps1 -List` for the authoritative list in your working copy.
+Each skill folder has its own `README.md` with full detail — what it creates, prerequisites, setup questions and templates.
 
-| Depth | Audience | Content |
-|---|---|---|
-| **High-level** | Executives | Cover, business context, stat tiles, ER diagram, health scorecard, governance highlights (~3–6 pages) |
-| **Mid-level** | Analysts / developers | + full column & measure catalogs, lineage, PQ diagrams, bookmarks, full audit |
-| **Low-level** | Model owners | + full DAX/M expressions, RLS filter DAX, partition detail, all-column storage detail |
+---
 
-## Key features
+## Install
 
-- **Read-only guarantee** — never modifies the model; never writes secrets to any artifact.
-- **Never fabricates** — everything comes from extracted metadata; anything inferred (e.g., business context when skipped) is clearly labeled `Inferred from model analysis — please verify`.
-- **Self-contained HTML** — inline CSS/JS, works fully offline; fixed left navigation menu with its own scrollbar, named section links, go-to-top button, no horizontal scrolling.
-- **Rich visuals** — interactive ER diagram (hover-highlight relationships), data lineage SVG, per-query Power Query step flowcharts, syntax-highlighted DAX and M.
-- **Consistent output contract** — frozen section order, stable section IDs, and component styling so every generated document looks the same across models and runs.
-- **Customizable theme** — intake asks for 3 colors (primary / accent / table-header); defaults: purple `#662E90`, orange `#EE8C14`, blue `#3EA6ED` for links. Severity colors are fixed.
-- **Resume support** — a run manifest tracks every step; say `resume` to continue an interrupted run.
-- **Batch-safe** — multiple models per run; one model failing never stops the rest.
+```powershell
+git clone https://github.com/sumitkumarlingaro/Pbi-Bi-India-Skills.git
+cd Pbi-Bi-India-Skills
+.\install.ps1
+```
+
+`install.ps1` copies each skill folder to `%USERPROFILE%\.copilot\skills\<skill-name>\`,
+where Copilot CLI discovers user-scoped skills. Restart your Copilot CLI session
+afterwards — skills are loaded at session start.
+
+Install a subset:
+
+```powershell
+.\install.ps1 -Skill pbi-semantic-model-doc-generator
+.\install.ps1 -Skill pbi-report-theme, kpi-sparkline-card
+```
+
+### Repo-local alternative
+
+Copilot CLI also discovers skills from a project's own `.copilot/skills/` folder. To
+scope skills to one project, copy the folders you want from `BI India - PBI Skills/`
+into `<your-project>\.copilot\skills\` — no install needed.
 
 ---
 
 ## Prerequisites
 
-| Requirement | Why | Notes |
+| Requirement | Needed for | Notes |
 |---|---|---|
-| **GitHub Copilot CLI** and/or **Claude Code** | The agents that execute the skill | Any recent version with skills support |
-| **Power BI Modeling MCP server** | Read-only connection to the semantic model | Must be configured in your agent's MCP settings |
-| **Power BI Desktop** (local models) | The `.pbix` must be OPEN in Desktop while documenting | The skill never opens/edits files itself |
-| **Fabric capacity** (Fabric models) | XMLA endpoint requires **F SKU, P SKU, or PPU** workspace | Pro-only workspaces fail with a "Discover method" permission error |
-| **Python 3.x** on PATH | Metadata parsing and HTML generation | Standard library only |
+| **GitHub Copilot CLI** | All skills | Any recent version with skills support |
+| **Power BI Desktop** | All skills | PBIP projects must open in Desktop; for documentation the `.pbix`/PBIP must be OPEN while documenting |
+| **PBIP + PBIR format** | Report visual skills | Report definition must use the enhanced PBIR format (`definition/pages/` folder per page and visual) |
+| **Power BI Modeling MCP server** | `pbi-semantic-model-doc-generator` | Read-only connection to the semantic model; configure in your agent's MCP settings |
+| **Fabric capacity (F / P SKU or PPU)** | Documenting Fabric models | XMLA endpoint is unavailable on Pro-only workspaces |
+| **Python 3.x** on PATH | Model doc generation, template scripting | Standard library only |
 | **Microsoft Edge** | HTML → PDF conversion (headless) | Pre-installed on Windows |
-| **Windows** | Paths/commands in the workflow are Windows-oriented | PowerShell 5+ |
+| **Windows + PowerShell 5+** | Paths and commands throughout | |
 
-## Setup
-
-### Option 1 — Per-user install (recommended)
-
-Clone and copy the skill into your personal skills folders:
-
-```powershell
-git clone https://github.com/sumitkumarlingaro/pbi-semantic-model-doc-generator-skill.git
-cd pbi-semantic-model-doc-generator-skill
-.\install.ps1
-```
-
-`install.ps1` copies the skill to:
-
-- `%USERPROFILE%\.copilot\skills\pbi-semantic-model-doc-generator\` (Copilot CLI)
-- `%USERPROFILE%\.claude\skills\pbi-semantic-model-doc-generator\` (Claude Code)
-
-Restart your agent session afterwards — skills are discovered at session start.
-
-### Option 2 — Repo-local (project scope)
-
-Both agents also discover skills from a repository's own `.copilot/skills/` and
-`.claude/skills/` folders. Simply **start your agent from inside this cloned repo**
-(or copy the `.copilot`/`.claude` folders into your own project) and the skill is
-available in that workspace — no install needed.
-
-## Rules for using this skill
-
-1. **Open the model first** — for Desktop sources, the `.pbix` must already be open; the skill will not open it for you.
-2. **Read-only** — the skill must never modify a model; if an operation would write, it stops.
-3. **Answer the intake in order** — the 10 questions drive naming, output paths, and content. Most questions are skippable and fall back to sensible defaults.
-4. **No client branding** — documents never include the documented model's client/company brand names, palettes, or logos in prose or styling. Model metadata (e.g., column names) is kept verbatim.
-5. **Don't edit generated files by hand** — re-run the workflow instead, so the output contract stays consistent.
-6. **Keep both skill copies in sync** — if you change the skill, apply the same change under `.copilot/` and `.claude/`.
+---
 
 ## Usage
 
-Start your agent (Copilot CLI or Claude Code) and say:
+Start Copilot CLI and describe what you want; the matching skill is triggered by its
+description. Examples:
 
 ```
-Start a new documentation workflow
+Document my Power BI semantic model
+Apply the report theme to this PBIP project
+Add a year-over-year comparison line chart
 ```
 
-or simply: *"Document my Power BI semantic model"*. To continue an interrupted run: `resume`.
+For the documentation skill, `resume` continues an interrupted run.
+
+---
+
+## Rules
+
+1. **Read-only for models** — the documentation skill never modifies a semantic model; if an operation would write, it stops.
+2. **Open the project first** — skills operate on an existing PBIP/PBIX; they never open or create the file for you.
+3. **Answer the setup questions** — each skill starts with an intake that drives naming, output paths and content. Never assume answers.
+4. **Match the design target** — visual skills ship a `chart.png` design target; view it before building and match layout, colors and spacing.
+5. **No client branding** — generated documents exclude the documented model's client brand names, palettes and logos. Model metadata (table/column names) is kept verbatim.
+6. **Don't hand-edit generated output** — re-run the skill instead, so results stay consistent.
+
+---
 
 ## Repository layout
 
 ```
-.copilot/skills/pbi-semantic-model-doc-generator/   ← skill for GitHub Copilot CLI
-    SKILL.md        (skill manifest: name, description, triggers)
-    workflow.md     (master workflow: intake, pipeline, audit rubric, output spec)
-.claude/skills/pbi-semantic-model-doc-generator/    ← identical copy for Claude Code
-install.ps1         (per-user installer)
+BI India - PBI Skills/
+    <skill-name>/
+        README.md           what the skill does, prerequisites, setup questions
+        SKILL.md            skill instructions the agent follows
+        templates/          TMDL / PBIR JSON / theme assets (visual skills)
+        chart.png           design target image (visual skills)
+    pbi-semantic-model-doc-generator/
+        README.md
+        SKILL.md            skill manifest: name, description, triggers
+        workflow.md         master workflow: intake, pipeline, audit rubric, output spec
+install.ps1                 installer (all skills, or -Skill <names>)
 README.md
 ```
+
+## Contributing a new skill
+
+Each skill folder holds a `SKILL.md` plus any `templates/` and `chart.png` design target
+it needs. Add a new folder under `BI India - PBI Skills/` and it is picked up
+automatically by `install.ps1`.

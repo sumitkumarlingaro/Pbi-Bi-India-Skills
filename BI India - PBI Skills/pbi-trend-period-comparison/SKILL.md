@@ -1,5 +1,9 @@
 # pbi-trend-period-comparison
 
+![Design target - reproduce this exact look](chart.png)
+
+**`chart.png` is the design target.** View the image before building and match its layout, colors, labels and spacing exactly.
+
 ## Goal
 
 Add a "single-instance trend comparison" line chart to a Power BI project (PBIP / TMDL format). The chart plots a base measure across all periods on a disconnected calendar axis, while a strict single-select period slicer (bound to the connected calendar) highlights the selected period and its comparison period with vertical error-bar bands, draws a windowed constant line between them, and shows a dynamic ▲/▼ percentage-change label at the selected period. Because the axis uses a disconnected calendar, slicing to one period never collapses the trend line — the full history stays visible while the comparison is emphasized.
@@ -102,3 +106,9 @@ Do not create any relationship between `<DISCONNECTED_CALENDAR_TABLE>` and the f
 - A ▲ or ▼ percentage label appears only at the selected period, colored `<POSITIVE_LABEL_COLOR>` for growth and `<NEGATIVE_LABEL_COLOR>` for decline, and its value equals the base measure's change versus the comparison period.
 - Selecting the earliest available period blanks the label and shows a single band (no comparison data exists) without raising errors.
 - The value axis starts at the `<AXIS_MIN_MEASURE>` value rather than zero.
+
+## Universal model conventions (apply in EVERY skill)
+
+- **DAX table names ALWAYS in single quotes**: `'Dataset'[Product]`, `DISTINCT('Dataset'[Product])` ? never unquoted, even for single-word names.
+- **Table naming**: dimension tables = `Dim_<Name>` (e.g. `Dim_Product`), fact tables = `Fact_<Name>`. Never `<Name>_Dim` or unprefixed.
+- TMDL calc tables from `DISTINCT('T'[Col])`: column def needs `isNameInferred` + `sourceColumn: T[Col]` (qualified, unquoted in sourceColumn metadata only), no `dataType` line ? else "invalid column ID" on load.

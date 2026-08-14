@@ -1,0 +1,47 @@
+table '<DIM_PARAM_TABLE>'
+	lineageTag: 394263a0-5569-464e-aa40-871917e68b49
+
+	column '<DIM_PARAM_TABLE>'
+		lineageTag: 2afce5d2-aedf-4506-8e9c-e741de88de17
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: '<DIM_PARAM_TABLE> Order'
+
+		relatedColumnDetails
+			groupByColumn: '<DIM_PARAM_TABLE> Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column '<DIM_PARAM_TABLE> Fields'
+		isHidden
+		lineageTag: 3c2fb3c3-adc4-4c71-913b-da6571145eca
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: '<DIM_PARAM_TABLE> Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column '<DIM_PARAM_TABLE> Order'
+		isHidden
+		formatString: 0
+		lineageTag: bb495889-d1a6-46a4-86ac-31dc72f7b10b
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition '<DIM_PARAM_TABLE>' = calculated
+		mode: import
+		source =
+				{
+				    ("<DIM_LABEL_1>", NAMEOF('<DIM_TABLE_1>'[<DIM_FIELD_1>]), 0),
+				    ("<DIM_LABEL_2>", NAMEOF('<DIM_TABLE_2>'[<DIM_FIELD_2>]), 1),
+				    ("<DIM_LABEL_3>", NAMEOF('<DIM_TABLE_3>'[<DIM_FIELD_3>]), 2)
+				}
+

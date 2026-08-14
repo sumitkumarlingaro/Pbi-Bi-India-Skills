@@ -1,0 +1,22 @@
+/// Glow KPI card measure pair — one pair per KPI card.
+/// Tokens: <BASE_MEASURE> = existing base measure (e.g. Total Sales)
+///         <CALENDAR_TABLE> / <DATE_COLUMN> = date table + date column (marked as date table)
+///         <PERIOD> = MONTH | QUARTER | YEAR   (DATEADD interval)
+///         <PERIOD_LABEL> = month | quarter | year (used in card text "vs past <PERIOD_LABEL>")
+/// Append inside the measure table (_Measures). Table names in DAX are ALWAYS single-quoted.
+
+	measure '<DELTA_MEASURE>' =
+			VAR _cur = [<BASE_MEASURE>]
+			VAR _prev = CALCULATE([<BASE_MEASURE>], DATEADD('<CALENDAR_TABLE>'[<DATE_COLUMN>], -1, <PERIOD>))
+			VAR _pct = DIVIDE(_cur - _prev, _prev)
+			RETURN
+			IF(ISBLANK(_pct), UNICHAR(8211), IF(_pct >= 0, UNICHAR(9650), UNICHAR(9660)) & "  " & FORMAT(ABS(_pct), "0.0%"))
+		displayFolder: KPI\Glow Card
+		lineageTag: <LT_01>
+
+	measure '<CF_MEASURE>' =
+			VAR _prev = CALCULATE([<BASE_MEASURE>], DATEADD('<CALENDAR_TABLE>'[<DATE_COLUMN>], -1, <PERIOD>))
+			VAR _pct = DIVIDE([<BASE_MEASURE>] - _prev, _prev)
+			RETURN IF(_pct >= 0, "<POSITIVE_HEX>", "<NEGATIVE_HEX>")
+		displayFolder: KPI\Glow Card
+		lineageTag: <LT_02>

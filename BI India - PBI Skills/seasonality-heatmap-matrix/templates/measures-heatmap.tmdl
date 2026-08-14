@@ -1,0 +1,62 @@
+
+	measure 'Heat KPI Value' =
+			VAR _sel = SELECTEDVALUE('Heat KPI'[KPI], "<KPI_1>")
+			RETURN
+			SWITCH(_sel,
+			    "<KPI_1>", [<KPI_1>],
+			    "<KPI_2>", [<KPI_2>],
+			    "<KPI_3>", [<KPI_3>])
+		formatString: #,0
+		displayFolder: KPI\Heatmap
+		lineageTag: b8c92502-b127-4bd5-a4c0-6cd43597bc56
+
+	measure 'Heat Norm' =
+			VAR _r = SELECTEDVALUE('Heat Rows'[Heat Rows Order], 0)
+			VAR _c = SELECTEDVALUE('Heat Columns'[Heat Columns Order], 0)
+			VAR _min =
+			SWITCH(TRUE(),
+			    _r = 2 && _c = 0, MINX(SUMMARIZE(ALLSELECTED('<FACT_TABLE>'), '<FACT_TABLE>'[<ROW_FIELD_1>], '<CALENDAR_TABLE>'[<COL_FIELD_1>]), [Heat KPI Value]),
+			    _r = 2 && _c = 1, MINX(SUMMARIZE(ALLSELECTED('<FACT_TABLE>'), '<FACT_TABLE>'[<ROW_FIELD_1>], '<CALENDAR_TABLE>'[<COL_FIELD_2>]), [Heat KPI Value]),
+			    _r = 2 && _c = 2, MINX(SUMMARIZE(ALLSELECTED('<FACT_TABLE>'), '<FACT_TABLE>'[<ROW_FIELD_1>], '<CALENDAR_TABLE>'[<COL_FIELD_3>]), [Heat KPI Value]),
+			    _r = 0 && _c = 0, MINX(SUMMARIZE(ALLSELECTED('<FACT_TABLE>'), '<ROW_DIM_TABLE_2>'[<ROW_FIELD_2>], '<CALENDAR_TABLE>'[<COL_FIELD_1>]), [Heat KPI Value]),
+			    _r = 0 && _c = 1, MINX(SUMMARIZE(ALLSELECTED('<FACT_TABLE>'), '<ROW_DIM_TABLE_2>'[<ROW_FIELD_2>], '<CALENDAR_TABLE>'[<COL_FIELD_2>]), [Heat KPI Value]),
+			    _r = 0 && _c = 2, MINX(SUMMARIZE(ALLSELECTED('<FACT_TABLE>'), '<ROW_DIM_TABLE_2>'[<ROW_FIELD_2>], '<CALENDAR_TABLE>'[<COL_FIELD_3>]), [Heat KPI Value]),
+			    _r = 1 && _c = 0, MINX(SUMMARIZE(ALLSELECTED('<FACT_TABLE>'), '<ROW_DIM_TABLE_3>'[<ROW_FIELD_3>], '<CALENDAR_TABLE>'[<COL_FIELD_1>]), [Heat KPI Value]),
+			    _r = 1 && _c = 1, MINX(SUMMARIZE(ALLSELECTED('<FACT_TABLE>'), '<ROW_DIM_TABLE_3>'[<ROW_FIELD_3>], '<CALENDAR_TABLE>'[<COL_FIELD_2>]), [Heat KPI Value]),
+			    _r = 1 && _c = 2, MINX(SUMMARIZE(ALLSELECTED('<FACT_TABLE>'), '<ROW_DIM_TABLE_3>'[<ROW_FIELD_3>], '<CALENDAR_TABLE>'[<COL_FIELD_3>]), [Heat KPI Value]))
+			VAR _max =
+			SWITCH(TRUE(),
+			    _r = 2 && _c = 0, MAXX(SUMMARIZE(ALLSELECTED('<FACT_TABLE>'), '<FACT_TABLE>'[<ROW_FIELD_1>], '<CALENDAR_TABLE>'[<COL_FIELD_1>]), [Heat KPI Value]),
+			    _r = 2 && _c = 1, MAXX(SUMMARIZE(ALLSELECTED('<FACT_TABLE>'), '<FACT_TABLE>'[<ROW_FIELD_1>], '<CALENDAR_TABLE>'[<COL_FIELD_2>]), [Heat KPI Value]),
+			    _r = 2 && _c = 2, MAXX(SUMMARIZE(ALLSELECTED('<FACT_TABLE>'), '<FACT_TABLE>'[<ROW_FIELD_1>], '<CALENDAR_TABLE>'[<COL_FIELD_3>]), [Heat KPI Value]),
+			    _r = 0 && _c = 0, MAXX(SUMMARIZE(ALLSELECTED('<FACT_TABLE>'), '<ROW_DIM_TABLE_2>'[<ROW_FIELD_2>], '<CALENDAR_TABLE>'[<COL_FIELD_1>]), [Heat KPI Value]),
+			    _r = 0 && _c = 1, MAXX(SUMMARIZE(ALLSELECTED('<FACT_TABLE>'), '<ROW_DIM_TABLE_2>'[<ROW_FIELD_2>], '<CALENDAR_TABLE>'[<COL_FIELD_2>]), [Heat KPI Value]),
+			    _r = 0 && _c = 2, MAXX(SUMMARIZE(ALLSELECTED('<FACT_TABLE>'), '<ROW_DIM_TABLE_2>'[<ROW_FIELD_2>], '<CALENDAR_TABLE>'[<COL_FIELD_3>]), [Heat KPI Value]),
+			    _r = 1 && _c = 0, MAXX(SUMMARIZE(ALLSELECTED('<FACT_TABLE>'), '<ROW_DIM_TABLE_3>'[<ROW_FIELD_3>], '<CALENDAR_TABLE>'[<COL_FIELD_1>]), [Heat KPI Value]),
+			    _r = 1 && _c = 1, MAXX(SUMMARIZE(ALLSELECTED('<FACT_TABLE>'), '<ROW_DIM_TABLE_3>'[<ROW_FIELD_3>], '<CALENDAR_TABLE>'[<COL_FIELD_2>]), [Heat KPI Value]),
+			    _r = 1 && _c = 2, MAXX(SUMMARIZE(ALLSELECTED('<FACT_TABLE>'), '<ROW_DIM_TABLE_3>'[<ROW_FIELD_3>], '<CALENDAR_TABLE>'[<COL_FIELD_3>]), [Heat KPI Value]))
+			RETURN DIVIDE([Heat KPI Value] - _min, _max - _min)
+		formatString: 0.00
+		displayFolder: KPI\Heatmap
+		lineageTag: 59c348ec-ec9b-4c23-ad51-048bfa06580e
+
+	measure 'Heat BG Color' =
+			VAR _n = [Heat Norm]
+			RETURN
+			SWITCH(TRUE(),
+			    ISBLANK([Heat KPI Value]), "#FFFFFF",
+			    _n <= 0.2, "#F2F8F8",
+			    _n <= 0.4, "#C9E5E4",
+			    _n <= 0.6, "#9FD3D1",
+			    _n <= 0.8, "#56AEAB",
+			    "#0E9594")
+		displayFolder: KPI\Heatmap
+		lineageTag: 52e00a9d-9dfd-44c9-bf1d-f8bdafce6325
+
+	measure 'Heat Font Color' =
+			
+			VAR _mode = SELECTEDVALUE('Heat Display'[Display], "Show Values")
+			RETURN
+			IF(_mode = "Heat Only", [Heat BG Color], IF([Heat Norm] > 0.6, "#FFFFFF", "#1F3A5F"))
+		displayFolder: KPI\Heatmap
+		lineageTag: 7080c957-7c67-43fe-ae7e-6fb81cc24336

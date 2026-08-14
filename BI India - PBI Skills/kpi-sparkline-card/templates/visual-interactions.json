@@ -1,0 +1,10 @@
+{
+  "_comment": "Merge into page.json as top-level 'visualInteractions'. One entry per (drill-slicer, sparkline) pair. Stops the Qtr/Month date-hierarchy slicer from filtering the sparklines so they always show the full trend; the Year slicer (separate visual) still filters them.",
+  "visualInteractions": [
+    {
+      "source": "<DRILL_SLICER_ID>",
+      "target": "<SPARKLINE_ID>",
+      "type": "NoFilter"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+table 'Heat Display'
+	lineageTag: 98cff20a-7b82-42b4-86b0-d93f42a381cf
+
+	column Display
+		lineageTag: cf1349e1-d35d-4f57-bb53-68664acc7c65
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Display Order'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Display Order'
+		isHidden
+		formatString: 0
+		lineageTag: f51904d1-de7c-4bed-8821-8bef107cb547
+		summarizeBy: none
+		sourceColumn: [Value2]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Heat Display' = calculated
+		mode: import
+		source =
+				{
+				    ("Show Values", 0),
+				    ("Heat Only", 1)
+				}
+
+	annotation PBI_Id = f861641c2ab64e54ae6654d6c49264f1
+
