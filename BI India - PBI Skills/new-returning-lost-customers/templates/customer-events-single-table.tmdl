@@ -43,13 +43,13 @@ table '<CUSTOMER_EVENTS_SINGLE_TABLE>'
 				VAR NewDates =
 				    ADDCOLUMNS (
 				        CustomerGranularity,
-				        "Date", ['<DATE_NEW_MEASURE>'],
+				        "Date", [<DATE_NEW_MEASURE>],
 				        "Event", "New"
 				    )
 				VAR LostDates =
 				    ADDCOLUMNS (
 				        CustomerGranularity,
-				        "Date", ['<DATE_LOST_MEASURE>'],
+				        "Date", [<DATE_LOST_MEASURE>],
 				        "Event", "Lost"
 				    )
 				VAR _TempLostDates =
