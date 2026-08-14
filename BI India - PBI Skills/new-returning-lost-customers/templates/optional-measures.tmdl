@@ -1,0 +1,73 @@
+	/// Blank helper returning "" only while the visual's period range stays inside the data's valid range (first sale through last-sale-plus-<LOST_MONTHS_OFFSET>-months). Use to suppress "Show Date ..." labels outside the meaningful window.
+	measure '<SHOW_WINDOW_MEASURE>' = ```
+
+			VAR MinDate = CALCULATE ( MIN ( '<FACT_TABLE>'[<ORDER_DATE_COLUMN>] ), ALL ( ) )
+			VAR MaxDate = EOMONTH ( CALCULATE ( MAX ( '<FACT_TABLE>'[<ORDER_DATE_COLUMN>] ), ALL ( ) ), <LOST_MONTHS_OFFSET> )
+			RETURN IF (
+			    MIN ( '<CALENDAR_TABLE>'[<CALENDAR_DATE_COLUMN>] ) >= MinDate &&
+			        MAX ( '<CALENDAR_TABLE>'[<CALENDAR_DATE_COLUMN>] ) <= MaxDate,
+			    ""
+			)
+			```
+		displayFolder: <DISPLAY_FOLDER>\Tooltip helpers
+
+	/// Tooltip/label helper: shows <DATE_LOST_MEASURE> only when the visual is sliced by Customer but not by date (avoids showing a meaningless date when both are filtered).
+	measure '<SHOW_DATE_LOST_MEASURE>' = ```
+
+			IF (
+			    NOT ISFILTERED ( '<FACT_TABLE>'[<ORDER_DATE_COLUMN>] ) && ISFILTERED ( '<CUSTOMER_TABLE>' ),
+			    ['<DATE_LOST_MEASURE>']
+			)
+			```
+		formatString: Short Date
+		displayFolder: <DISPLAY_FOLDER>\Tooltip helpers
+
+	/// Tooltip/label helper: shows <DATE_NEW_MEASURE> only when the visual is sliced by Customer but not by date.
+	measure '<SHOW_DATE_NEW_MEASURE>' = ```
+
+			IF (
+			    NOT ISFILTERED ( '<FACT_TABLE>'[<ORDER_DATE_COLUMN>] ) && ISFILTERED ( '<CUSTOMER_TABLE>' ),
+			    ['<DATE_NEW_MEASURE>']
+			)
+			```
+		formatString: Short Date
+		displayFolder: <DISPLAY_FOLDER>\Tooltip helpers
+
+	/// Tooltip/label helper: shows <DATE_TEMP_LOST_MEASURE> only when the visual is sliced by Customer but not by date.
+	measure '<SHOW_DATE_TEMP_LOST_MEASURE>' = ```
+
+			IF (
+			    NOT ISFILTERED ( '<FACT_TABLE>'[<ORDER_DATE_COLUMN>] ) && ISFILTERED ( '<CUSTOMER_TABLE>' ),
+			    ['<DATE_TEMP_LOST_MEASURE>']
+			)
+			```
+		formatString: Short Date
+		displayFolder: <DISPLAY_FOLDER>\Tooltip helpers
+
+	/// Sales from customers "Lost" in the current period, measured over the trailing <ROLLING_MONTHS>-month window ending <LOST_MONTHS_OFFSET> month(s) before the period end. Useful to size the revenue at risk from churn.
+	measure '<SALES_LOST_ROLLING_MEASURE>' = ```
+
+			VAR LostCustomers =
+			    CALCULATETABLE (
+			        SUMMARIZE (
+			            '<CUSTOMER_EVENTS_TABLE>',
+			            '<CUSTOMER_TABLE>'[<CUSTOMER_KEY_COLUMN_DIM>]
+			        ),
+			        KEEPFILTERS ( '<CUSTOMER_EVENTS_TABLE>'[Event] = "Lost" )
+			    )
+			VAR Result =
+			    CALCULATE (
+			        ['<BASE_SALES_MEASURE>'],
+			        DATESINPERIOD (
+			            '<CALENDAR_TABLE>'[<CALENDAR_DATE_COLUMN>],
+			            EOMONTH ( MAX ( '<CALENDAR_TABLE>'[<CALENDAR_DATE_COLUMN>] ), -<LOST_MONTHS_OFFSET> ),
+			            -<ROLLING_MONTHS>,
+			            MONTH
+			        ),
+			        KEEPFILTERS ( LostCustomers )
+			    )
+			RETURN
+			    Result
+			```
+		formatString: #,0.00
+		displayFolder: <DISPLAY_FOLDER>\Rolling analysis

@@ -1,0 +1,19 @@
+/// Only build this table if Step 0 finds no Customer dimension table in the model. Builds a minimal dimension from the distinct customer key values already present in <FACT_TABLE>. If a real Customer dimension exists, skip this file and reuse it as <CUSTOMER_TABLE> / <CUSTOMER_KEY_COLUMN_DIM>.
+table '<CUSTOMER_TABLE>'
+	lineageTag: <LT_25>
+
+	column <CUSTOMER_KEY_COLUMN_DIM>
+		dataType: int64
+		formatString: 0
+		lineageTag: <LT_26>
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: <FACT_TABLE>[<CUSTOMER_KEY_COLUMN>]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition '<CUSTOMER_TABLE>' = calculated
+		mode: import
+		source = DISTINCT ( '<FACT_TABLE>'[<CUSTOMER_KEY_COLUMN>] )
+
+	annotation PBI_ResultType = Table

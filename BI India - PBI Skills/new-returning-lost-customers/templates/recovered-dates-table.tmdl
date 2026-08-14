@@ -1,0 +1,52 @@
+table '<RECOVERED_DATES_TABLE>'
+	isHidden
+	lineageTag: <LT_07>
+
+	column <CUSTOMER_KEY_COLUMN>
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: <LT_08>
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: <FACT_TABLE>[<CUSTOMER_KEY_COLUMN>]
+
+		annotation SummarizationSetBy = Automatic
+
+	column RecoveredDate
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: <LT_09>
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: <FACT_TABLE>[RecoveredDate]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Event
+		dataType: string
+		isHidden
+		lineageTag: <LT_10>
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Event]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition '<RECOVERED_DATES_TABLE>' = calculated
+		mode: import
+		source = ```
+
+				CALCULATETABLE (
+				    SUMMARIZE (
+				        '<FACT_TABLE>',
+				        '<FACT_TABLE>'[<CUSTOMER_KEY_COLUMN>],
+				        '<FACT_TABLE>'[RecoveredDate],
+				        "Event", "Recovered"
+				    ),
+				    NOT ISBLANK ( '<FACT_TABLE>'[RecoveredDate] )
+				)
+				```
+
+	annotation PBI_ResultType = Table

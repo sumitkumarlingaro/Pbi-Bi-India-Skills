@@ -1,0 +1,52 @@
+table '<TEMP_LOST_DATES_TABLE>'
+	isHidden
+	lineageTag: <LT_03>
+
+	column <CUSTOMER_KEY_COLUMN>
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: <LT_04>
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: <FACT_TABLE>[<CUSTOMER_KEY_COLUMN>]
+
+		annotation SummarizationSetBy = Automatic
+
+	column TemporarilyLostDate
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: <LT_05>
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: <FACT_TABLE>[TemporarilyLostDate]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Event
+		dataType: string
+		isHidden
+		lineageTag: <LT_06>
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Event]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition '<TEMP_LOST_DATES_TABLE>' = calculated
+		mode: import
+		source = ```
+
+				CALCULATETABLE (
+				    SUMMARIZE (
+				        '<FACT_TABLE>',
+				        '<FACT_TABLE>'[<CUSTOMER_KEY_COLUMN>],
+				        '<FACT_TABLE>'[TemporarilyLostDate],
+				        "Event", "Temporarily lost"
+				    ),
+				    NOT ISBLANK ( '<FACT_TABLE>'[TemporarilyLostDate] )
+				)
+				```
+
+	annotation PBI_ResultType = Table

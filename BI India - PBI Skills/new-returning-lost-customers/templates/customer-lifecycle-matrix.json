@@ -1,0 +1,191 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
+  "name": "<MATRIX_VISUAL_ID>",
+  "position": {
+    "x": 96,
+    "y": 150,
+    "z": 1000,
+    "height": 560,
+    "width": 1240,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "pivotTable",
+    "query": {
+      "queryState": {
+        "Rows": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "<CALENDAR_TABLE>"
+                    }
+                  },
+                  "Property": "<CALENDAR_YEAR_COLUMN>"
+                }
+              },
+              "queryRef": "<CALENDAR_TABLE>.<CALENDAR_YEAR_COLUMN>",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "<CALENDAR_TABLE>"
+                    }
+                  },
+                  "Property": "<CALENDAR_MONTH_COLUMN>"
+                }
+              },
+              "queryRef": "<CALENDAR_TABLE>.<CALENDAR_MONTH_COLUMN>",
+              "active": true
+            }
+          ]
+        },
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "<MEASURES_TABLE>"
+                    }
+                  },
+                  "Property": "<COUNT_CUSTOMERS_MEASURE>"
+                }
+              },
+              "queryRef": "<MEASURES_TABLE>.<COUNT_CUSTOMERS_MEASURE>"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "<MEASURES_TABLE>"
+                    }
+                  },
+                  "Property": "<COUNT_NEW_MEASURE>"
+                }
+              },
+              "queryRef": "<MEASURES_TABLE>.<COUNT_NEW_MEASURE>"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "<MEASURES_TABLE>"
+                    }
+                  },
+                  "Property": "<COUNT_LOST_MEASURE>"
+                }
+              },
+              "queryRef": "<MEASURES_TABLE>.<COUNT_LOST_MEASURE>"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "<MEASURES_TABLE>"
+                    }
+                  },
+                  "Property": "<COUNT_RETURNING_MEASURE>"
+                }
+              },
+              "queryRef": "<MEASURES_TABLE>.<COUNT_RETURNING_MEASURE>"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "<MEASURES_TABLE>"
+                    }
+                  },
+                  "Property": "<COUNT_RECOVERED_MEASURE>"
+                }
+              },
+              "queryRef": "<MEASURES_TABLE>.<COUNT_RECOVERED_MEASURE>"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "<MEASURES_TABLE>"
+                    }
+                  },
+                  "Property": "<COUNT_TEMP_LOST_MEASURE>"
+                }
+              },
+              "queryRef": "<MEASURES_TABLE>.<COUNT_TEMP_LOST_MEASURE>"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "grid": [
+        {
+          "properties": {
+            "textSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTotals": [
+        {
+          "properties": {
+            "rowSubtotals": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "columnSubtotals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'New, Returning, Lost, Recovered & Temporarily Lost Customers'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

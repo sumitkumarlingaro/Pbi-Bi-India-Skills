@@ -1,0 +1,70 @@
+/// Only build this table if Step 0 finds no existing date/calendar table related to <FACT_TABLE>. If a calendar table already exists, skip this file entirely and just reuse it as <CALENDAR_TABLE> / <CALENDAR_DATE_COLUMN> in every other template. When this table IS created, its date column is always named "Date" (CALENDARAUTO() names it that way) — set <CALENDAR_DATE_COLUMN> = Date for the rest of the templates.
+table '<CALENDAR_TABLE>'
+	lineageTag: <LT_19>
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: General Date
+		lineageTag: <LT_20>
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: <LT_21>
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Number'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: <LT_22>
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month Number]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		dataType: string
+		lineageTag: <LT_23>
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month]
+		sortByColumn: 'Month Sort'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Sort'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: <LT_24>
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month Sort]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition '<CALENDAR_TABLE>' = calculated
+		mode: import
+		source =
+			ADDCOLUMNS (
+			    CALENDARAUTO ( ),
+			    "Year", YEAR ( [Date] ),
+			    "Month Number", MONTH ( [Date] ),
+			    "Month", FORMAT ( [Date], "mmm yyyy" ),
+			    "Month Sort", YEAR ( [Date] ) * 100 + MONTH ( [Date] )
+			)
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,65 @@
+table '<CUSTOMER_EVENTS_TABLE>'
+	isHidden
+	lineageTag: <LT_11>
+
+	column Event
+		dataType: string
+		isHidden
+		lineageTag: <LT_12>
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Event]
+
+		annotation SummarizationSetBy = Automatic
+
+	column <CUSTOMER_KEY_COLUMN>
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: <LT_13>
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: <FACT_TABLE>[<CUSTOMER_KEY_COLUMN>]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Date
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: <LT_14>
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition '<CUSTOMER_EVENTS_TABLE>' = calculated
+		mode: import
+		source = ```
+
+				VAR CustomerGranularity =
+				    ALLNOBLANKROW ( '<FACT_TABLE>'[<CUSTOMER_KEY_COLUMN>] )
+				VAR NewDates =
+				    ADDCOLUMNS (
+				        CustomerGranularity,
+				        "Date", ['<DATE_NEW_MEASURE>'],
+				        "Event", "New"
+				    )
+				VAR LostDates =
+				    ADDCOLUMNS (
+				        CustomerGranularity,
+				        "Date", ['<DATE_LOST_MEASURE>'],
+				        "Event", "Lost"
+				    )
+				VAR Result =
+				    UNION (
+				        NewDates,
+				        LostDates,
+				        '<TEMP_LOST_DATES_TABLE>',
+				        '<RECOVERED_DATES_TABLE>'
+				    )
+				RETURN Result
+				```
+
+	annotation PBI_ResultType = Table

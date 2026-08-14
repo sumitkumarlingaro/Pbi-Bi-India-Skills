@@ -1,0 +1,11 @@
+// Always add these two ref lines (CustomerEvents variants are always created).
+ref table '<CUSTOMER_EVENTS_TABLE>'
+ref table '<CUSTOMER_EVENTS_SINGLE_TABLE>'
+ref table '<TEMP_LOST_DATES_TABLE>'
+ref table '<RECOVERED_DATES_TABLE>'
+
+// Add ONLY if Step 0 determined the calendar table needed to be created.
+ref table '<CALENDAR_TABLE>'
+
+// Add ONLY if Step 0 determined the Customer dimension needed to be created.
+ref table '<CUSTOMER_TABLE>'

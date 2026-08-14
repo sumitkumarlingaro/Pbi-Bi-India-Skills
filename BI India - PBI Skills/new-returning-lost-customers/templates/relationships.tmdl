@@ -1,0 +1,27 @@
+// CustomerEvents / CustomerEventsSingleTable relationships — ALWAYS required (this is how the calc tables reach Customer/Calendar filter context).
+relationship <REL_EVENTS_CUSTOMER>
+	fromColumn: '<CUSTOMER_EVENTS_TABLE>'.<CUSTOMER_KEY_COLUMN>
+	toColumn: '<CUSTOMER_TABLE>'.<CUSTOMER_KEY_COLUMN_DIM>
+
+relationship <REL_EVENTS_DATE>
+	fromColumn: '<CUSTOMER_EVENTS_TABLE>'.Date
+	toColumn: '<CALENDAR_TABLE>'.<CALENDAR_DATE_COLUMN>
+
+relationship <REL_EVENTS_SINGLE_CUSTOMER>
+	fromColumn: '<CUSTOMER_EVENTS_SINGLE_TABLE>'.<CUSTOMER_KEY_COLUMN>
+	toColumn: '<CUSTOMER_TABLE>'.<CUSTOMER_KEY_COLUMN_DIM>
+
+relationship <REL_EVENTS_SINGLE_DATE>
+	fromColumn: '<CUSTOMER_EVENTS_SINGLE_TABLE>'.Date
+	toColumn: '<CALENDAR_TABLE>'.<CALENDAR_DATE_COLUMN>
+
+// The two relationships below are CONDITIONAL — only add the ones Step 0 found missing.
+// Add this ONLY if <FACT_TABLE> was not already related to <CALENDAR_TABLE> on the order date (e.g. the calendar table was newly created in this run).
+relationship <REL_FACT_DATE>
+	fromColumn: '<FACT_TABLE>'.<ORDER_DATE_COLUMN>
+	toColumn: '<CALENDAR_TABLE>'.<CALENDAR_DATE_COLUMN>
+
+// Add this ONLY if <FACT_TABLE> was not already related to <CUSTOMER_TABLE> (e.g. the Customer dimension was newly created from the fact table's key in this run).
+relationship <REL_FACT_CUSTOMER>
+	fromColumn: '<FACT_TABLE>'.<CUSTOMER_KEY_COLUMN>
+	toColumn: '<CUSTOMER_TABLE>'.<CUSTOMER_KEY_COLUMN_DIM>

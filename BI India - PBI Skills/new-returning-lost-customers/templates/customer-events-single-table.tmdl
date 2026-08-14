@@ -1,0 +1,91 @@
+table '<CUSTOMER_EVENTS_SINGLE_TABLE>'
+	isHidden
+	lineageTag: <LT_15>
+
+	column <CUSTOMER_KEY_COLUMN>
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: <LT_16>
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: <FACT_TABLE>[<CUSTOMER_KEY_COLUMN>]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Date
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: <LT_17>
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Event
+		dataType: string
+		isHidden
+		lineageTag: <LT_18>
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Event]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition '<CUSTOMER_EVENTS_SINGLE_TABLE>' = calculated
+		mode: import
+		source = ```
+
+				VAR CustomerGranularity =
+				    ALLNOBLANKROW ( '<FACT_TABLE>'[<CUSTOMER_KEY_COLUMN>] )
+				VAR NewDates =
+				    ADDCOLUMNS (
+				        CustomerGranularity,
+				        "Date", ['<DATE_NEW_MEASURE>'],
+				        "Event", "New"
+				    )
+				VAR LostDates =
+				    ADDCOLUMNS (
+				        CustomerGranularity,
+				        "Date", ['<DATE_LOST_MEASURE>'],
+				        "Event", "Lost"
+				    )
+				VAR _TempLostDates =
+				    CALCULATETABLE (
+				        SUMMARIZE (
+				            '<FACT_TABLE>',
+				            '<FACT_TABLE>'[<CUSTOMER_KEY_COLUMN>],
+				            '<FACT_TABLE>'[TemporarilyLostDate],
+				            "Event", "Temporarily lost"
+				        ),
+				        FILTER (
+				            ALLNOBLANKROW ( '<FACT_TABLE>'[TemporarilyLostDate] ),
+				            NOT ISBLANK ( '<FACT_TABLE>'[TemporarilyLostDate] )
+				        )
+				    )
+				VAR _RecoveredDates =
+				    CALCULATETABLE (
+				        SUMMARIZE (
+				            '<FACT_TABLE>',
+				            '<FACT_TABLE>'[<CUSTOMER_KEY_COLUMN>],
+				            '<FACT_TABLE>'[RecoveredDate],
+				            "Event", "Recovered"
+				        ),
+				        FILTER (
+				            ALLNOBLANKROW ( '<FACT_TABLE>'[RecoveredDate] ),
+				            NOT ISBLANK ( '<FACT_TABLE>'[RecoveredDate] )
+				        )
+				    )
+				VAR Result =
+				    UNION (
+				        NewDates,
+				        LostDates,
+				        _TempLostDates,
+				        _RecoveredDates
+				    )
+				RETURN Result
+				```
+
+	annotation PBI_ResultType = Table
