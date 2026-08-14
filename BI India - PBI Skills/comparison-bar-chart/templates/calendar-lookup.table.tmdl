@@ -1,0 +1,54 @@
+table <CALENDAR_TABLE>
+	lineageTag: <NEW_GUID>
+
+	column Date
+		formatString: Short Date
+		lineageTag: <NEW_GUID>
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = Automatic
+
+	column <YEAR_COLUMN> = ```
+			
+			IF(
+			    <FY_START_MONTH> = 1,
+			    YEAR('<CALENDAR_TABLE>'[Date]),
+			    IF(
+			        '<CALENDAR_TABLE>'[Date] >= DATE(YEAR('<CALENDAR_TABLE>'[Date]), <FY_START_MONTH>, 1),
+			        YEAR('<CALENDAR_TABLE>'[Date]),
+			        YEAR('<CALENDAR_TABLE>'[Date]) - 1
+			    )
+			)
+			```
+		formatString: 0
+		lineageTag: <NEW_GUID>
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month = FORMAT('<CALENDAR_TABLE>'[Date], "mmm")
+		lineageTag: <NEW_GUID>
+		summarizeBy: none
+		sortByColumn: 'Month Sort'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Sort' = MONTH('<CALENDAR_TABLE>'[Date])
+		isHidden
+		formatString: 0
+		lineageTag: <NEW_GUID>
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition <CALENDAR_TABLE> = calculated
+		mode: import
+		source = ```
+				
+				VAR _startDate = MIN('<FACT_TABLE>'[<FACT_DATE_COLUMN>])
+				VAR _endDate = MAX('<FACT_TABLE>'[<FACT_DATE_COLUMN>])
+				
+				RETURN CALENDAR(_startDate, _endDate)
+				```

@@ -1,0 +1,92 @@
+table <MEASURE_TABLE>
+	lineageTag: <NEW_GUID>
+
+	measure '<BASE_MEASURE>' =
+			
+			<BASE_MEASURE_DAX>
+		formatString: <BASE_FORMAT_STRING>
+		displayFolder: <DISPLAY_FOLDER>
+		lineageTag: <NEW_GUID>
+
+	measure '<DIFF_MEASURE>' =
+			
+			[<BASE_MEASURE>] - [<COMPARISON_MEASURE>]
+		formatString: <BASE_FORMAT_STRING>
+		displayFolder: <DISPLAY_FOLDER>
+		lineageTag: <NEW_GUID>
+
+	measure '<POSITIVE_DIFF_MEASURE>' =
+			
+			IF(
+			    [<BASE_MEASURE>] > [<COMPARISON_MEASURE>],
+			    [<DIFF_MEASURE>]
+			)
+		formatString: <BASE_FORMAT_STRING>
+		displayFolder: <DISPLAY_FOLDER>
+		lineageTag: <NEW_GUID>
+
+	measure '<NEGATIVE_DIFF_MEASURE>' =
+			
+			IF(
+			    [<BASE_MEASURE>] < [<COMPARISON_MEASURE>],
+			    [<DIFF_MEASURE>]
+			)
+		formatString: <BASE_FORMAT_STRING>
+		displayFolder: <DISPLAY_FOLDER>
+		lineageTag: <NEW_GUID>
+
+	measure '<ANCHOR_MEASURE>' =
+			
+			MAXX(
+			    ALLSELECTED('<CATEGORY_TABLE>'[<CATEGORY_COLUMN>]),
+			    [<BASE_MEASURE>]
+			) * <ANCHOR_SCALE_FACTOR>
+		displayFolder: <DISPLAY_FOLDER>
+		lineageTag: <NEW_GUID>
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '<DUMMY_ANCHOR_MEASURE>' = [<ANCHOR_MEASURE>]
+		displayFolder: <DISPLAY_FOLDER>
+		lineageTag: <NEW_GUID>
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '<RANK_MEASURE>' =
+			
+			RANKX(
+			    ALLSELECTED('<CATEGORY_TABLE>'[<CATEGORY_COLUMN>]),
+			    [<BASE_MEASURE>],
+			    ,
+			    DESC
+			)
+		formatString: 0
+		displayFolder: <DISPLAY_FOLDER>
+		lineageTag: <NEW_GUID>
+
+	measure '<DATA_LABEL_MEASURE>' = ```
+			
+			VAR _actual = FORMAT([<BASE_MEASURE>], "<LABEL_FORMAT>")
+			VAR _comparison = FORMAT([<COMPARISON_MEASURE>], "<LABEL_FORMAT>")
+			VAR result =
+			_actual & " | " & "<COMPARISON_LABEL_PREFIX>: " & _comparison
+			
+			RETURN result
+			```
+		displayFolder: <DISPLAY_FOLDER>
+		lineageTag: <NEW_GUID>
+
+	measure '<LABEL_COLOR_MEASURE>' = ```
+			
+			VAR _difference = [<DIFF_MEASURE>]
+			VAR result =
+			SWITCH(
+			    TRUE(),
+			    _difference < 0, "<NEGATIVE_FONT_COLOR>",
+			    _difference > 0, "<POSITIVE_FONT_COLOR>"
+			)
+			
+			RETURN result
+			```
+		displayFolder: <DISPLAY_FOLDER>
+		lineageTag: <NEW_GUID>

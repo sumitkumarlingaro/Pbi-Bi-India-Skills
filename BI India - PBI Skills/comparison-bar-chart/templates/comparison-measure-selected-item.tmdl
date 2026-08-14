@@ -1,0 +1,24 @@
+	measure '<COMPARISON_MEASURE>' =
+			
+			CALCULATE(
+			    [<BASE_MEASURE>],
+			    REMOVEFILTERS('<CATEGORY_TABLE>'[<CATEGORY_COLUMN>]),
+			    '<CATEGORY_TABLE>'[<CATEGORY_COLUMN>] = SELECTEDVALUE('<SLICER_TABLE>'[<SLICER_COLUMN>])
+			)
+		formatString: <BASE_FORMAT_STRING>
+		displayFolder: <DISPLAY_FOLDER>
+		lineageTag: <NEW_GUID>
+
+	measure '<BAR_COLOR_MEASURE>' = ```
+			
+			VAR result =
+			IF(
+			    SELECTEDVALUE('<CATEGORY_TABLE>'[<CATEGORY_COLUMN>]) = SELECTEDVALUE('<SLICER_TABLE>'[<SLICER_COLUMN>]),
+			    "<HIGHLIGHT_COLOR>",
+			    "<DEFAULT_BAR_COLOR>"
+			)
+			
+			RETURN result
+			```
+		displayFolder: <DISPLAY_FOLDER>
+		lineageTag: <NEW_GUID>

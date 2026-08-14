@@ -1,0 +1,17 @@
+table '<SLICER_TABLE>'
+	lineageTag: <NEW_GUID>
+
+	column <SLICER_COLUMN>
+		lineageTag: <NEW_GUID>
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: <CATEGORY_TABLE>[<CATEGORY_COLUMN>]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition '<SLICER_TABLE>' = calculated
+		mode: import
+		source = ```
+				
+				DISTINCT('<CATEGORY_TABLE>'[<CATEGORY_COLUMN>])
+				```

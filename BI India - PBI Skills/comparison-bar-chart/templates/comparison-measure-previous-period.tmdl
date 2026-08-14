@@ -1,0 +1,26 @@
+	measure '<COMPARISON_MEASURE>' =
+			
+			CALCULATE(
+			    [<BASE_MEASURE>],
+			    FILTER(
+			        ALL('<CALENDAR_TABLE>'[<YEAR_COLUMN>]),
+			        '<CALENDAR_TABLE>'[<YEAR_COLUMN>] = SELECTEDVALUE('<CALENDAR_TABLE>'[<YEAR_COLUMN>]) - <PERIOD_OFFSET>
+			    )
+			)
+		formatString: <BASE_FORMAT_STRING>
+		displayFolder: <DISPLAY_FOLDER>
+		lineageTag: <NEW_GUID>
+
+	measure '<BAR_COLOR_MEASURE>' = ```
+			
+			VAR result =
+			SWITCH(
+			    TRUE(),
+			    [<RANK_MEASURE>] <= <TOP_N>, "<HIGHLIGHT_COLOR>",
+			    "<DEFAULT_BAR_COLOR>"
+			)
+			
+			RETURN result
+			```
+		displayFolder: <DISPLAY_FOLDER>
+		lineageTag: <NEW_GUID>

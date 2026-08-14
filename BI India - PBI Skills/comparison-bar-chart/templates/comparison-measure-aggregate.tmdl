@@ -1,0 +1,23 @@
+	measure '<COMPARISON_MEASURE>' =
+			
+			<AGGREGATE_FUNCTION>(
+			    ALLSELECTED('<CATEGORY_TABLE>'[<CATEGORY_COLUMN>]),
+			    [<BASE_MEASURE>]
+			)
+		formatString: <BASE_FORMAT_STRING>
+		displayFolder: <DISPLAY_FOLDER>
+		lineageTag: <NEW_GUID>
+
+	measure '<BAR_COLOR_MEASURE>' = ```
+			
+			VAR result =
+			IF(
+			    [<BASE_MEASURE>] >= [<COMPARISON_MEASURE>],
+			    "<HIGHLIGHT_COLOR>",
+			    "<DEFAULT_BAR_COLOR>"
+			)
+			
+			RETURN result
+			```
+		displayFolder: <DISPLAY_FOLDER>
+		lineageTag: <NEW_GUID>

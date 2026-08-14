@@ -1,0 +1,3 @@
+relationship <NEW_GUID>
+	fromColumn: <FACT_TABLE>.<FACT_DATE_COLUMN>
+	toColumn: <CALENDAR_TABLE>.Date
