@@ -1,0 +1,27 @@
+table '<TOPN_TABLE>'
+	lineageTag: <LT_10>
+
+	column '<TOPN_TABLE>'
+		formatString: 0
+		lineageTag: <LT_11>
+		summarizeBy: sum
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 0
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Numeric value currently chosen on the <TOPN_SLICER_HEADER> slicer. Falls back to <TOPN_DEFAULT> when nothing is selected, so ranking visuals always have a valid cut-off.
+	measure '<TOPN_VALUE_MEASURE>' = SELECTEDVALUE('<TOPN_TABLE>'[<TOPN_TABLE>], <TOPN_DEFAULT>)
+		formatString: 0
+		lineageTag: <LT_12>
+
+	partition '<TOPN_TABLE>' = calculated
+		mode: import
+		source = GENERATESERIES(<TOPN_MIN>, <TOPN_MAX>, <TOPN_STEP>)
+
+	annotation PBI_Id = <PBI_ID_1>

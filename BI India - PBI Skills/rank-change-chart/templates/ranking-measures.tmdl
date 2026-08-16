@@ -1,0 +1,91 @@
+/// Dynamic rank by <BASE_MEASURE> of whichever level is innermost in the visual. Ranks against the members left visible by the current report filters, so 1 = highest. Inside a nested matrix it ranks within the parent row. Blank when there is nothing to rank.
+measure '<RANK_MEASURE>' =
+		VAR CurrentValue = [<BASE_MEASURE>]
+		RETURN
+		    IF (
+		        NOT ISBLANK ( CurrentValue ),
+		        SWITCH (
+		            TRUE (),
+		            <RANK_SWITCH_BRANCHES>
+		        )
+		    )
+	formatString: 0
+	displayFolder: <DISPLAY_FOLDER>
+	lineageTag: <LT_01>
+
+/// <RANK_MEASURE> recalculated over the comparison period, used as the baseline for rank movement. Blank when the member had no <BASE_MEASURE> in that period.
+measure '<RANK_PRIOR_MEASURE>' =
+		CALCULATE (
+		    [<RANK_MEASURE>],
+		    <PRIOR_PERIOD_SHIFT>
+		)
+	formatString: 0
+	displayFolder: <DISPLAY_FOLDER>
+	lineageTag: <LT_02>
+
+/// Positions gained or lost versus the comparison period, calculated as prior rank minus current rank. Positive means the member moved up the ranking.
+measure '<RANK_CHANGE_MEASURE>' =
+		VAR RankNow = [<RANK_MEASURE>]
+		VAR RankPrior = [<RANK_PRIOR_MEASURE>]
+		RETURN
+		    IF (
+		        NOT ISBLANK ( RankNow ) && NOT ISBLANK ( RankPrior ),
+		        RankPrior - RankNow
+		    )
+	formatString: +0;-0;0
+	displayFolder: <DISPLAY_FOLDER>
+	lineageTag: <LT_03>
+
+/// Text badge describing the rank movement: an up arrow for improvement, a down arrow for decline, a dash when unchanged and "New" when there was no prior rank.
+measure '<RANK_LABEL_MEASURE>' =
+		VAR RankNow = [<RANK_MEASURE>]
+		VAR RankPrior = [<RANK_PRIOR_MEASURE>]
+		VAR Delta = RankPrior - RankNow
+		RETURN
+		    SWITCH (
+		        TRUE (),
+		        ISBLANK ( RankNow ), BLANK (),
+		        ISBLANK ( RankPrior ), "New",
+		        Delta > 0, UNICHAR ( 9650 ) & " " & FORMAT ( Delta, "0" ),
+		        Delta < 0, UNICHAR ( 9660 ) & " " & FORMAT ( ABS ( Delta ), "0" ),
+		        UNICHAR ( 8211 )
+		    )
+	displayFolder: <DISPLAY_FOLDER>
+	lineageTag: <LT_04>
+
+/// Hex colour used to conditionally format the <RANK_LABEL_MEASURE> column: green when the member moved up the ranking, red when it moved down, grey when unchanged or new. Bind it to the matrix font colour, do not place it in the visual.
+measure '<RANK_COLOR_MEASURE>' =
+		VAR RankNow = [<RANK_MEASURE>]
+		VAR RankPrior = [<RANK_PRIOR_MEASURE>]
+		VAR Delta = RankPrior - RankNow
+		RETURN
+		    SWITCH (
+		        TRUE (),
+		        ISBLANK ( RankNow ), BLANK (),
+		        ISBLANK ( RankPrior ), "<COLOR_NEUTRAL>",
+		        Delta > 0, "<COLOR_UP>",
+		        Delta < 0, "<COLOR_DOWN>",
+		        "<COLOR_NEUTRAL>"
+		    )
+	displayFolder: <DISPLAY_FOLDER>
+	lineageTag: <LT_05>
+
+/// Returns 1 when the member's rank is inside the Top N chosen on the <TOPN_SLICER_HEADER> slicer, otherwise 0. Apply it as a visual-level filter set to 1 to limit ranking visuals dynamically.
+measure '<TOPN_FILTER_MEASURE>' =
+		VAR RankNow = [<RANK_MEASURE>]
+		VAR Cutoff = '<TOPN_TABLE>'[<TOPN_VALUE_MEASURE>]
+		RETURN
+		    IF ( NOT ISBLANK ( RankNow ) && RankNow <= Cutoff, 1, 0 )
+	formatString: 0
+	displayFolder: <DISPLAY_FOLDER>
+	lineageTag: <LT_06>
+
+/// Same Top N test as <TOPN_FILTER_MEASURE> but evaluated across the whole selected period instead of each point on a time axis, so trend visuals keep one consistent set of members.
+measure '<TOPN_FILTER_TREND_MEASURE>' =
+		CALCULATE (
+		    [<TOPN_FILTER_MEASURE>],
+		    ALLSELECTED ( '<DATE_TABLE>' )
+		)
+	formatString: 0
+	displayFolder: <DISPLAY_FOLDER>
+	lineageTag: <LT_07>

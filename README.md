@@ -27,6 +27,7 @@ needed, a `templates/` folder with TMDL / PBIR JSON / theme assets.
 | **field-parameter-switcher** | Field parameter table for dynamic metric/dimension switching |
 | **parent-child-hierarchies** | Drillable ragged org-chart hierarchy from any self-referencing table (SQLBI PATH pattern) — level columns, rollup KPI measures that hide blank drill rows, stepped matrix |
 | **cumulative-trend-chart** | Running-total trend visuals (SQLBI Cumulative total pattern) — date-based RT line with optional Year/Quarter/Month reset (YTD pace), plus sortable-column RT matrix; works at every date-hierarchy level |
+| **rank-change-chart** | Rank movement analysis — matrix with current rank, prior-period rank and colour-coded ▲▼ movement badge, plus an inverted-axis bump chart; one level-aware rank measure works at every matrix level, with a dynamic Top N slider and optional runtime-switchable hierarchy |
 | **git-push-pull** | Guides anyone through pulling and pushing changes in any repository — asks which repo, branch and scope, then runs every git command safely |
 
 Run `.\install.ps1 -List` for the authoritative list in your working copy.

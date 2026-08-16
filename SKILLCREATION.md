@@ -62,7 +62,9 @@ Numbered list linking each `templates/` file to its destination path, stating wh
 Layout and interplay: canvas grid (1920×1080, nav rail 72px, header 68px, content from x=96 y=90), positions/sizes, z-order, visual groups + `parentGroupName` (group-relative coords), interactions with slicers/bookmarks/other skills, theme colors (pos `#0E9594` / neg `#C0392B`, bg `#DCF2EF`/`#F9E4E1`, navy `#1F3A5F`, amber `#E9A13B`).
 
 ### 9. `## Validation`
-Checklist the builder runs after applying: `json.load` every touched file; PBIP opens in Desktop with no errors; then visual-specific behaviour checks (sort order, colors, slicer behaviour, edge cases like earliest period / blank data). End with: user verifies in Desktop and screenshots the result as `chart.png`.
+Checklist the builder runs after applying: `json.load` every touched file; **byte-check every touched file for a UTF-8 BOM and strip it** (PBIP requires UTF-8 without BOM — Desktop refuses to open the project otherwise, and `json.load`/`ConvertFrom-Json` will NOT catch it); PBIP opens in Desktop with no errors; then visual-specific behaviour checks (sort order, colors, slicer behaviour, edge cases like earliest period / blank data). End with: user verifies in Desktop and screenshots the result as `chart.png`.
+
+> Never write PBIP files with PowerShell `Set-Content`/`Out-File`/`>` — on PowerShell 5.1 they all emit a BOM. Use the `edit`/`create` tools, Python `open(..., encoding="utf-8")`, or `[System.IO.File]::WriteAllText($p, $t, (New-Object System.Text.UTF8Encoding($false)))`.
 
 ### 10. `## Universal model conventions (apply in EVERY skill)`
 Copy this block verbatim into every SKILL.md:

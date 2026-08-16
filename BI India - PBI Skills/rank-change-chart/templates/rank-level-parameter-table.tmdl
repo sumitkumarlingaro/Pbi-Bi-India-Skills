@@ -1,0 +1,52 @@
+// ONLY create this table when the user picked MORE THAN ONE level in Step 0 Q3.
+// With a single level, bind that column directly in the matrix Rows bucket and
+// omit this table, the Rank Level slicer and the matrix "fieldParameters" block.
+
+table '<LEVEL_TABLE>'
+	lineageTag: <LT_20>
+
+	column '<LEVEL_TABLE>'
+		lineageTag: <LT_21>
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: '<LEVEL_TABLE> Order'
+
+		relatedColumnDetails
+			groupByColumn: '<LEVEL_TABLE> Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column '<LEVEL_TABLE> Fields'
+		isHidden
+		lineageTag: <LT_22>
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: '<LEVEL_TABLE> Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column '<LEVEL_TABLE> Order'
+		isHidden
+		formatString: 0
+		lineageTag: <LT_23>
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition '<LEVEL_TABLE>' = calculated
+		mode: import
+		source =
+				{
+				    ("<LEVEL_1_LABEL>", NAMEOF('<LEVEL_1_TABLE>'[<LEVEL_1_COLUMN>]), 0),
+				    ("<LEVEL_n_LABEL>", NAMEOF('<LEVEL_n_TABLE>'[<LEVEL_n_COLUMN>]), n),
+				    ("<LEVEL_LOW_LABEL>", NAMEOF('<LEVEL_LOW_TABLE>'[<LEVEL_LOW_COLUMN>]), <LEVEL_LOW_ORDER>)
+				}
+
+	annotation PBI_Id = <PBI_ID_2>

@@ -1,0 +1,11 @@
+// APPEND into the target page's page.json (sibling of "width"/"height").
+// Stops the period slicer from collapsing the trend chart to a single point,
+// while the matrix still honours the selected period.
+
+"visualInteractions": [
+  {
+    "source": "<PERIOD_SLICER_ID>",
+    "target": "<BUMP_ID>",
+    "type": "NoFilter"
+  }
+]
