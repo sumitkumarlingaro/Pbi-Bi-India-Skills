@@ -1,0 +1,20 @@
+	/// <RT_DESCRIPTION>
+	measure '<RT_MEASURE_NAME>' =
+			VAR LastVisibleDate = MAX ( '<DATE_TABLE>'[<DATE_COLUMN>] )
+			VAR FirstVisibleDate = MIN ( '<DATE_TABLE>'[<DATE_COLUMN>] )
+			VAR LastDateWithData = CALCULATE ( MAX ( '<FACT_TABLE>'[<FACT_DATE_COLUMN>] ), REMOVEFILTERS () )
+			VAR Result =
+			    IF (
+			        FirstVisibleDate <= LastDateWithData,
+			        CALCULATE (
+			            [<BASE_MEASURE>],
+			            '<DATE_TABLE>'[<DATE_COLUMN>] <= LastVisibleDate,
+			            REMOVEFILTERS ( '<DATE_TABLE>' )<RESET_FILTER>
+			        )
+			    )
+			RETURN
+			    Result
+		displayFolder: <DISPLAY_FOLDER>
+		lineageTag: <LT>
+
+<FORMAT_BLOCK>

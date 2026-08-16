@@ -1,0 +1,16 @@
+	/// <SORT_RT_DESCRIPTION>
+	measure '<SORT_RT_MEASURE_NAME>' =
+			VAR LastVisibleValue = MAX ( '<SORT_TABLE>'[<SORT_COLUMN>] )
+			VAR ValuesToSum =
+			    FILTER (
+			        ALLSELECTED ( '<SORT_TABLE>'[<SORT_COLUMN>] ),
+			        '<SORT_TABLE>'[<SORT_COLUMN>] <= LastVisibleValue
+			    )
+			VAR Result =
+			    CALCULATE ( [<BASE_MEASURE>], ValuesToSum )
+			RETURN
+			    Result
+		displayFolder: <DISPLAY_FOLDER>
+		lineageTag: <LT>
+
+<FORMAT_BLOCK>

@@ -1,0 +1,14 @@
+	measure '<RT_MEASURE_NAME>' =
+			... (measure body from rt-date-measure.tmdl or rt-sortable-measure.tmdl) ...
+		displayFolder: <DISPLAY_FOLDER>
+		lineageTag: <LT>
+
+		formatStringDefinition =
+				Var _measure = [<RT_MEASURE_NAME>]
+				RETURN
+				        SWITCH(
+				            TRUE(),
+				            ABS(_measure) < 1000, "0.0",
+				            ABS(_measure) < 1000000,  "#,.0K",
+				            ABS(_measure) < 1000000000,  "#,###,,.0M",
+				            ABS(_measure) >= 1000000000,  "#,###,,,.0bn")
