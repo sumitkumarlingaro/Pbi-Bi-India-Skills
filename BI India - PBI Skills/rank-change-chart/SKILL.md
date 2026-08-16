@@ -45,7 +45,7 @@ Scan the model first and offer REAL candidates. Ask one at a time with `ask_user
 | `<DATE_TABLE>` | Marked date table | `Calendar_Lookup` |
 | `<PERIOD_COLUMN>` | Column the period slicer uses | `Year` |
 | `<PRIOR_PERIOD_SHIFT>` | Time-shift filter for the comparison rank | `SAMEPERIODLASTYEAR ( 'Calendar_Lookup'[Date] )` |
-| `<LATEST_PERIOD_VALUE>` | Newest period value in the data, used as the slicer default | `2019` |
+| `<LATEST_PERIOD_LITERAL>` | Newest period value in the data, written as a **typed** DAX literal for the slicer default. Whole-number column → digits plus an `L` suffix. Text column → the value wrapped in single quotes. Getting this wrong makes Desktop drop the default selection silently. | `2019L` (integer `Year`) / `'Q4 2019'` (text `Quarter`) |
 | `<LEVEL_1_TABLE>` / `<LEVEL_1_COLUMN>` / `<LEVEL_1_LABEL>` | Coarsest ranking level | `Dataset` / `Category` / `Category` |
 | `<LEVEL_n_TABLE>` / `<LEVEL_n_COLUMN>` / `<LEVEL_n_LABEL>` | Repeat per middle level, `n` = 2..N-1 | `Dim_Warehouse` / `Warehouse` / `Warehouse` |
 | `<LEVEL_LOW_TABLE>` / `<LEVEL_LOW_COLUMN>` / `<LEVEL_LOW_LABEL>` | **Lowest (finest) level** — bump-chart legend | `Dim_Product` / `Product` / `Product` |
@@ -54,10 +54,13 @@ Scan the model first and offer REAL candidates. Ask one at a time with `ask_user
 | `<LEVEL_TABLE>` | Field-parameter table name (only when >1 level) | `Rank Level` |
 | `<LEVEL_DEFAULT_OUTER>` / `<LEVEL_DEFAULT_INNER>` | Pre-selected slicer literals, NAMEOF-style tripled quotes | `'''Dataset''[Category]'` |
 | `<RANK_MEASURE>` | Level-aware rank measure | `Demand Rank` |
-| `<RANK_PRIOR_MEASURE>` | Rank in the comparison period | `Demand Rank LY` |
+| `<RANK_PRIOR_MEASURE>` | Rank in the comparison period. Suffix it to match the comparison the user picked — `LY` for last year, `PQ` for previous quarter, `PM` for previous month. | `Demand Rank PQ` |
 | `<RANK_CHANGE_MEASURE>` | Signed positions gained/lost | `Demand Rank Change` |
 | `<RANK_LABEL_MEASURE>` | Arrow badge text | `Demand Rank Change Label` |
 | `<RANK_COLOR_MEASURE>` | Hex colour driving conditional formatting | `Demand Rank Change Color` |
+| `<RANK_COL_HEADER>` | Matrix header for the current-period rank column | `Rank CQ` |
+| `<RANK_PRIOR_COL_HEADER>` | Matrix header for the comparison-period rank column | `Rank PQ` |
+| `<CHANGE_COL_HEADER>` | Matrix header for the movement badge column | `Change` |
 | `<RANK_SWITCH_BRANCHES>` | Generated `ISINSCOPE`/`RANKX` pairs, finest → coarsest | see `rank-switch-branch.tmdl-snippet` |
 | `<COLOR_UP>` / `<COLOR_DOWN>` / `<COLOR_NEUTRAL>` | Movement colours | `#2E9E5B` / `#D64545` / `#5C7185` |
 | `<TOPN_TABLE>` | What-if parameter table | `Top N Products` |
@@ -92,7 +95,7 @@ Scan the model first and offer REAL candidates. Ask one at a time with `ask_user
 
 **6. The period slicer must not touch the trend chart.** A single-period selection would collapse the bump chart to one dot. `page.json` `visualInteractions` sets `<PERIOD_SLICER_ID> → <BUMP_ID>` to `NoFilter`, so the matrix reflects the selected period while the chart keeps its full history. The selected period's points on the chart then reconcile exactly with the matrix.
 
-**7. The "latest period" default is static.** PBIR has no auto-select primitive. The builder reads the newest period value from the data and writes it as a literal into the slicer's `objects.general[0].properties.filter` `In` condition (`"<LATEST_PERIOD_VALUE>L"`). Re-run the skill (or edit the literal) when the data rolls forward.
+**7. The "latest period" default is static and type-sensitive.** PBIR has no auto-select primitive. The builder reads the newest period value from the data and writes it as a literal into the slicer's `objects.general[0].properties.filter` `In` condition. The literal must match the column's data type: `"2019L"` for a whole-number `Year`, `"'Q4 2019'"` for a text `Quarter`. A mistyped literal is not an error — Desktop just opens with nothing selected. Re-run the skill (or edit the literal) when the data rolls forward.
 
 **8. Inverted value axis.** `objects.valueAxis[0].properties.invertAxis = true` puts rank 1 at the top — without it the chart reads upside-down.
 
@@ -119,10 +122,10 @@ Verified against Desktop-generated PBIP output (`Refrence Pbi project\`) and re-
 3. `.../definition/model.tmdl` → **APPEND** a `ref table '<name>'` line for each table created above, alongside the existing table refs.
 4. `templates/rank-switch-branch.tmdl-snippet` → expand one `ISINSCOPE`/`RANKX` pair per selected level, ordered **finest → coarsest**, into `<RANK_SWITCH_BRANCHES>`.
 5. `templates/ranking-measures.tmdl` → **APPEND** as sibling measures inside `<MEASURES_TABLE>.tmdl`, before the hidden `column Value` block. Drop `<TOPN_FILTER_MEASURE>` / `<TOPN_FILTER_TREND_MEASURE>` if there is no Top N limit; drop `<TOPN_FILTER_TREND_MEASURE>` if there is no bump chart.
-6. `templates/rank-matrix.json` → **CREATE** `.../pages/<PAGE_ID>/visuals/<MATRIX_ID>/visual.json`. Emit one `Rows` projection per pre-selected level; delete the `fieldParameters` block when only one level was chosen.
+6. `templates/rank-matrix.json` → **CREATE** `.../pages/<PAGE_ID>/visuals/<MATRIX_ID>/visual.json`. Emit one `Rows` projection per pre-selected level; delete the `fieldParameters` block **and the `expansionStates` block** when only one level was chosen. Name the value columns after the comparison period the user picked in Q4 — `<RANK_COL_HEADER>` / `<RANK_PRIOR_COL_HEADER>` must read `Rank CY` / `Rank LY` for a year comparison, `Rank CQ` / `Rank PQ` for a quarter comparison, `Rank CM` / `Rank PM` for a month comparison. Never leave them at a generic `Rank` / `Rank LY`.
 7. `templates/rank-bump-chart.json` → **CREATE** `.../visuals/<BUMP_ID>/visual.json`. Skip if the user chose matrix only.
 8. `templates/topn-slicer.json` → **CREATE** `.../visuals/<TOPN_SLICER_ID>/visual.json`. Skip if there is no Top N limit.
-9. `templates/period-slicer.json` → **CREATE** `.../visuals/<PERIOD_SLICER_ID>/visual.json`. Write `<LATEST_PERIOD_VALUE>` from the newest period in the data.
+9. `templates/period-slicer.json` → **CREATE** `.../visuals/<PERIOD_SLICER_ID>/visual.json`. Write `<LATEST_PERIOD_LITERAL>` from the newest period in the data, typed to match the column (see the token table).
 10. `templates/rank-level-slicer.json` → **CREATE** `.../visuals/<LEVEL_SLICER_ID>/visual.json`. **Only when the field-parameter table was created.**
 11. `templates/page-visual-interactions.json-snippet` → **APPEND** into `.../pages/<PAGE_ID>/page.json`. Skip if there is no bump chart.
 12. Resize/reflow any existing visuals on the page that the new block would overlap.

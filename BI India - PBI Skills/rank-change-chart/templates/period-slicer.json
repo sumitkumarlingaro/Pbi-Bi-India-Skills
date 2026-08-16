@@ -139,7 +139,7 @@
                           [
                             {
                               "Literal": {
-                                "Value": "<LATEST_PERIOD_VALUE>L"
+                                "Value": "<LATEST_PERIOD_LITERAL>"
                               }
                             }
                           ]

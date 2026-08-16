@@ -45,6 +45,14 @@ One table covering EVERY placeholder in every template:
 
 Conventions: `<UPPER_SNAKE>` in angle brackets; `<LT_nn>` for lineageTags (generate a fresh GUID per tag); `<VISUAL_ID>` for visual names (fresh 20-char lowercase hex); position/size/z-order tokens for each visual. Templates must be FULLY tokenized — after resyncing a template from a working project, always re-tokenize (no `Total Demand`, `Dataset`, `Calendar_Lookup` etc. may remain).
 
+**Anything whose correct text depends on a Step-0 answer MUST be its own token — including things that look like harmless English:**
+- Visual `displayName` / column headers (e.g. a matrix column labelled `Rank LY` is wrong the moment the user picks a quarter comparison — tokenize it so the builder writes `Rank PQ`).
+- Measure names carrying a period suffix (`… LY` vs `… PQ` vs `… PM`).
+- Titles, subtitles and slicer headers.
+- **Typed DAX literals.** Never bake a type suffix into a template (`"<VALUE>L"` only works for whole numbers). Tokenize the complete literal and document the typing rule in the token table: integer -> `2019L`, text -> `'Q4 2019'`, date -> `datetime'2019-12-31T00:00:00'`. A mistyped literal throws no error — the feature just silently does nothing.
+
+**Templates captured from a live project carry Desktop-generated cruft.** Before shipping, strip or document every block Desktop added that is only valid for the exact configuration you captured — `expansionStates`, `columnWidths`, cached sort state. The File map must say which blocks to prune for each optional configuration.
+
 ### 5. `## How the mechanism works (do not simplify)`
 Explain WHY the design works (disconnected table trick, min-max normalization, bookmark pairs, field parameter switching...). Call out which parts look redundant but are load-bearing, so a future builder doesn't "optimize" them away.
 

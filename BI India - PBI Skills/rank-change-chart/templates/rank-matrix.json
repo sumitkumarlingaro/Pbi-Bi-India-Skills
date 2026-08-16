@@ -127,7 +127,7 @@
               },
               "queryRef": "<MEASURES_TABLE>.<RANK_MEASURE>",
               "nativeQueryRef": "<RANK_MEASURE>",
-              "displayName": "Rank"
+              "displayName": "<RANK_COL_HEADER>"
             },
             {
               "field": {
@@ -142,7 +142,7 @@
               },
               "queryRef": "<MEASURES_TABLE>.<RANK_PRIOR_MEASURE>",
               "nativeQueryRef": "<RANK_PRIOR_MEASURE>",
-              "displayName": "Rank LY"
+              "displayName": "<RANK_PRIOR_COL_HEADER>"
             },
             {
               "field": {
@@ -157,7 +157,7 @@
               },
               "queryRef": "<MEASURES_TABLE>.<RANK_LABEL_MEASURE>",
               "nativeQueryRef": "<RANK_LABEL_MEASURE>",
-              "displayName": "Change"
+              "displayName": "<CHANGE_COL_HEADER>"
             }
           ]
         }
