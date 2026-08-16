@@ -91,6 +91,7 @@ Regenerate every `lineageTag`/`<VISUAL_ID>` per target project; never reuse ids 
 
 ## Universal model conventions (apply in EVERY skill)
 
+- **Every measure the skill creates MUST carry a TMDL description** (`/// text` line directly above the `measure` declaration): one or two plain-English sentences covering what it returns, key behavior, and the pattern source. Users may never run the measure-description skill, so descriptions must ship with the skill itself.
 - DAX table references ALWAYS single-quoted: `'Heat Rows'[Heat Rows]`.
 - Dim tables prefixed `Dim_`, facts `Fact_` (or existing names kept as-is).
 - DISTINCT calculated dim tables need `isNameInferred`, `sourceColumn: Table[Col]` (unquoted), no dataType.

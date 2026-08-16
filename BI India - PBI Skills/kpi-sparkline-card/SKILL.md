@@ -104,6 +104,7 @@ Goal: build modern "glow" KPI cards — a rounded white card whose soft outer gl
 
 ## Universal model conventions (apply in EVERY skill)
 
+- **Every measure the skill creates MUST carry a TMDL description** (`/// text` line directly above the `measure` declaration): one or two plain-English sentences covering what it returns, key behavior, and the pattern source. Users may never run the measure-description skill, so descriptions must ship with the skill itself.
 - Table names in DAX ALWAYS single-quoted: `DISTINCT('Dataset'[Product])`.
 - Dim tables `Dim_<name>`, fact tables `Fact_<name>`.
 - Measure table named `_Measures` (`Measures` is reserved); ASCII-only measure names.

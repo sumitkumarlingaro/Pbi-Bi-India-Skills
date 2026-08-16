@@ -7,6 +7,7 @@
 table <MEASURES_TABLE>
 	lineageTag: <LT_06>
 
+	/// <BASE_MEASURE_DESC_K>
 	measure '<BASE_MEASURE_K>' =
 			<BASE_MEASURE_DAX_K>
 		formatString: #,0

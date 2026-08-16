@@ -3,6 +3,7 @@
 /// in <DIM_PARAM> - branch order number = the dimension's Order value. Extend/trim branches
 /// to match the dimensions chosen in Step 0. Fresh GUID per <LT>.
 
+	/// Hidden ABC helper: cumulative-share cut for class A from the selected <SCHEME_TABLE> scheme row (SELECTEDVALUE with default <DEFAULT_A_CUT>).
 	measure 'ABC A Cut' =
 			SELECTEDVALUE ( '<SCHEME_TABLE>'[A Cut], <DEFAULT_A_CUT> )
 		formatString: 0%;-0%;0%
@@ -10,6 +11,7 @@
 		displayFolder: KPI\ABC
 		lineageTag: <LT>
 
+	/// Hidden ABC helper: cumulative-share cut for class B from the selected <SCHEME_TABLE> scheme row (SELECTEDVALUE with default <DEFAULT_B_CUT>).
 	measure 'ABC B Cut' =
 			SELECTEDVALUE ( '<SCHEME_TABLE>'[B Cut], <DEFAULT_B_CUT> )
 		formatString: 0%;-0%;0%
@@ -17,6 +19,7 @@
 		displayFolder: KPI\ABC
 		lineageTag: <LT>
 
+	/// Cumulative share of <BASE_MEASURE> for the current entity, ranked descending within the selection (ALLSELECTED). One SWITCH branch per <DIM_PARAM> field-parameter option. SQLBI dynamic ABC pattern.
 	measure 'ABC Cumulative %' =
 			VAR Ord = SELECTEDVALUE ( '<DIM_PARAM>'[<DIM_PARAM> Order], 0 )
 			RETURN SWITCH (
@@ -47,6 +50,7 @@
 		displayFolder: KPI\ABC
 		lineageTag: <LT>
 
+	/// ABC class letter (A/B/C) of the current entity: ABC Cumulative % compared against the selected scheme cuts.
 	measure 'ABC Class' =
 			VAR p = [ABC Cumulative %]
 			RETURN IF (
@@ -56,21 +60,25 @@
 		displayFolder: KPI\ABC
 		lineageTag: <LT>
 
+	/// Pareto chart band: returns the A cut as a constant column height for class-A entities, drawing the A background band.
 	measure 'ABC Band A' =
 			IF ( [ABC Class] = "A", [ABC A Cut] )
 		displayFolder: KPI\ABC
 		lineageTag: <LT>
 
+	/// Pareto chart band: returns the B cut for class A and B entities, drawing the B background band.
 	measure 'ABC Band B' =
 			IF ( [ABC Class] IN { "A", "B" }, [ABC B Cut] )
 		displayFolder: KPI\ABC
 		lineageTag: <LT>
 
+	/// Pareto chart band: returns 1 (100%) for all entities, drawing the C background band.
 	measure 'ABC Band C' =
 			IF ( NOT ISBLANK ( [ABC Class] ), 1 )
 		displayFolder: KPI\ABC
 		lineageTag: <LT>
 
+	/// Pareto chart tag: returns 0 only on the last entity inside the A band so the series data label prints the boundary letter.
 	measure 'ABC Tag A' =
 			VAR Cut = [ABC A Cut]
 			VAR CurrentPct = [ABC Cumulative %]
@@ -95,6 +103,7 @@
 		displayFolder: KPI\ABC
 		lineageTag: <LT>
 
+	/// Pareto chart tag: returns 0 only on the last entity inside the B band so the series data label prints the boundary letter.
 	measure 'ABC Tag B' =
 			VAR Cut = [ABC B Cut]
 			VAR CurrentPct = [ABC Cumulative %]
@@ -119,6 +128,7 @@
 		displayFolder: KPI\ABC
 		lineageTag: <LT>
 
+	/// Pareto chart tag: returns 0 only on the last entity (100%) so the series data label prints the boundary letter.
 	measure 'ABC Tag C' =
 			VAR Cut = 1
 			VAR CurrentPct = [ABC Cumulative %]

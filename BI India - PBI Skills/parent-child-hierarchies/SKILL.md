@@ -44,6 +44,7 @@ Ask via ask_user, ONE at a time, with real candidates found by scanning the mode
 | `<MEASURES_TABLE>` | measures home table | `_Measures` |
 | `<BASE_MEASURE_K>` | k-th base KPI measure name | `Total Sales` |
 | `<BASE_MEASURE_DAX_K>` | its DAX (if creating) | `SUM('Employee_Sales'[SalesAmount])` |
+| `<BASE_MEASURE_DESC_K>` | its `///` TMDL description (mandatory) | `Total sales amount: SUM of Employee_Sales[SalesAmount].` |
 | `<PC_MEASURE_K>` | k-th rollup measure name | `Total Sales P-C` |
 | `<ROW_DEPTH_MEASURE>` | hidden MAX-depth measure | `Org Row Depth` |
 | `<BROWSE_DEPTH_MEASURE>` | hidden ISINSCOPE-sum measure | `Org Browse Depth` |
@@ -116,4 +117,5 @@ Verified against TWO Desktop-saved projects: `Org_Hierarchy_and_Sales` (real dat
 - **Table naming**: dimension tables = `Dim_<Name>` (e.g. `Dim_Product`), fact tables = `Fact_<Name>`. Never `<Name>_Dim` or unprefixed.
 - TMDL calc tables from `DISTINCT('T'[Col])`: column def needs `isNameInferred` + `sourceColumn: T[Col]` (qualified, unquoted in sourceColumn metadata only), no `dataType` line — else "invalid column ID" on load.
 - Measure names ASCII-only (use `UNICHAR()` for arrows); color measures return hex literals only; `Measures` is reserved — use `_Measures`.
+- **Every measure the skill creates MUST carry a TMDL description** (`/// text` line directly above the `measure` declaration): one or two plain-English sentences covering what it returns, key behavior (e.g. reset/filter semantics), and the pattern source. Users may never run the measure-description skill, so descriptions must ship with the skill itself.
 - Period-over-period logic uses continuous Index columns (Month Index = Y*12+M, Quarter Index = Y*4+Q, Week Index = QUOTIENT(INT(date)-INT(DATE(2000,1,3)),7)) — never `Sort - 1` arithmetic (breaks at period boundaries).

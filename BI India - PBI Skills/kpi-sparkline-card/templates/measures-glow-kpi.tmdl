@@ -5,6 +5,7 @@
 ///         <PERIOD_LABEL> = month | quarter | year (used in card text "vs past <PERIOD_LABEL>")
 /// Append inside the measure table (_Measures). Table names in DAX are ALWAYS single-quoted.
 
+	/// Month-over-month delta arrow for <BASE_MEASURE>: compares the current <PERIOD_LABEL> with the previous one (DATEADD) and returns an up/down triangle plus the percent change.
 	measure '<DELTA_MEASURE>' =
 			VAR _cur = [<BASE_MEASURE>]
 			VAR _prev = CALCULATE([<BASE_MEASURE>], DATEADD('<CALENDAR_TABLE>'[<DATE_COLUMN>], -1, <PERIOD>))
@@ -14,6 +15,7 @@
 		displayFolder: KPI\Glow Card
 		lineageTag: <LT_01>
 
+	/// Conditional-format helper for the <BASE_MEASURE> delta: returns a hex color by sign of the <PERIOD_LABEL>-over-<PERIOD_LABEL> change. Not for display.
 	measure '<CF_MEASURE>' =
 			VAR _prev = CALCULATE([<BASE_MEASURE>], DATEADD('<CALENDAR_TABLE>'[<DATE_COLUMN>], -1, <PERIOD>))
 			VAR _pct = DIVIDE([<BASE_MEASURE>] - _prev, _prev)

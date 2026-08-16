@@ -3,6 +3,7 @@
 /// Repeat the '<PC_MEASURE_K>' block once per selected KPI (<BASE_MEASURE_K>).
 /// Generate a fresh GUID for every <LT_nn>.
 
+	/// Hidden parent-child helper: depth of the current row in the hierarchy (its Depth column value). SQLBI parent-child pattern.
 	measure '<ROW_DEPTH_MEASURE>' =
 			MAX('<HIER_TABLE>'[<DEPTH_COL>])
 		formatString: 0
@@ -10,6 +11,7 @@
 		displayFolder: KPI\Hierarchy
 		lineageTag: <LT_04>
 
+	/// Hidden parent-child helper: current browse depth of the hierarchy in the visual (sum of ISINSCOPE over every level column).
 	measure '<BROWSE_DEPTH_MEASURE>' =
 			ISINSCOPE('<HIER_TABLE>'[Level1])
 			    + ISINSCOPE('<HIER_TABLE>'[Level2])
@@ -19,6 +21,7 @@
 		displayFolder: KPI\Hierarchy
 		lineageTag: <LT_05>
 
+	/// Parent-child display measure: <BASE_MEASURE_K> shown only while browse depth <= row depth, hiding phantom blank drill rows. SQLBI parent-child pattern.
 	measure '<PC_MEASURE_K>' =
 			IF([<BROWSE_DEPTH_MEASURE>] <= [<ROW_DEPTH_MEASURE>], [<BASE_MEASURE_K>])
 		formatString: #,0

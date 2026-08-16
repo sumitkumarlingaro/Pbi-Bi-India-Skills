@@ -1,4 +1,5 @@
 
+	/// Seasonality heatmap value: switches between <KPI_1>/<KPI_2>/<KPI_3> based on the Heat KPI field-parameter selection.
 	measure 'Heat KPI Value' =
 			VAR _sel = SELECTEDVALUE('Heat KPI'[KPI], "<KPI_1>")
 			RETURN
@@ -10,6 +11,7 @@
 		displayFolder: KPI\Heatmap
 		lineageTag: b8c92502-b127-4bd5-a4c0-6cd43597bc56
 
+	/// Heatmap normalization: Heat KPI Value scaled 0-1 against the min/max of the visible matrix cells for the active row/column field-parameter combination.
 	measure 'Heat Norm' =
 			VAR _r = SELECTEDVALUE('Heat Rows'[Heat Rows Order], 0)
 			VAR _c = SELECTEDVALUE('Heat Columns'[Heat Columns Order], 0)
@@ -40,6 +42,7 @@
 		displayFolder: KPI\Heatmap
 		lineageTag: 59c348ec-ec9b-4c23-ad51-048bfa06580e
 
+	/// Heatmap cell background: hex color from the teal ramp driven by Heat Norm. Conditional-format helper, not for display.
 	measure 'Heat BG Color' =
 			VAR _n = [Heat Norm]
 			RETURN
@@ -53,6 +56,7 @@
 		displayFolder: KPI\Heatmap
 		lineageTag: 52e00a9d-9dfd-44c9-bf1d-f8bdafce6325
 
+	/// Heatmap cell font color: white on dark cells, navy on light; in Heat Only mode returns the background color to hide values. Conditional-format helper.
 	measure 'Heat Font Color' =
 			
 			VAR _mode = SELECTEDVALUE('Heat Display'[Display], "Show Values")

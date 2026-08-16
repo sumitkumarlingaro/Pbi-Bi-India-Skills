@@ -87,6 +87,7 @@ Regenerate every `lineageTag` GUID and `<VISUAL_ID>` per target project.
 
 ## Universal model conventions (apply in EVERY skill)
 
+- **Every measure the skill creates MUST carry a TMDL description** (`/// text` line directly above the `measure` declaration): one or two plain-English sentences covering what it returns, key behavior, and the pattern source. Users may never run the measure-description skill, so descriptions must ship with the skill itself.
 - DAX table references ALWAYS single-quoted: `'Chart Metric'[Chart Metric]`.
 - Dim tables prefixed `Dim_`; DISTINCT calculated dim tables need `isNameInferred` + unquoted `sourceColumn: Table[Col]`, no dataType.
 - Measures live in the dedicated measures table (`_Measures` pattern).
