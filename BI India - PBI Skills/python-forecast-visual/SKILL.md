@@ -107,11 +107,20 @@ Ask via `ask_user`, one question at a time. Scan the model first and offer real 
    (recommended — ships the `Forecast Horizon` parameter table and slicer).
 6. **Confidence band?** — *95%* / *80%* / *none*.
 7. **Where should it go?** — *a new page with cloned chrome and a nav button* / *an existing page*.
+   If a new page is chosen, follow up: **does the report have a landing/Home page?** If it does,
+   the page must be reachable from BOTH navigation idioms — a rail button on every rail page AND
+   a tile on the landing page. Scan for a tile page (a page of 380×220 `actionButton` visuals with
+   no rail shape) and, if found, confirm the tile caption and tooltip with the user.
 8. **Show backtest accuracy?** — *yes, MAPE + RMSE in the subtitle* (recommended) / *no*.
 9. **Seasonality mode?** — *auto-select additive vs multiplicative by AIC* (recommended) /
    force one. Auto falls back to trend-only when history is shorter than `2 × season length`.
-10. **Companion forecast detail table?** — yes/no.
-11. **Any filter slicer** to sit beside the horizon slicer (e.g. Category)? Offer real columns.
+10. **Companion forecast detail table?** — yes/no. If yes, ask **which grain to break it down by**
+    (e.g. Product, Category, Warehouse) — offer real columns from the model. The table forecasts
+    each member of that grain **separately**, one row each.
+11. **How many recent actual periods** should the detail table show beside the forecast columns?
+    Default 6. Warn that history + horizon columns must fit the visual width: 24 months of history
+    plus a 10-period horizon is 34 columns and is unreadable at 1484 px.
+12. **Any filter slicer** to sit beside the horizon slicer (e.g. Category)? Offer real columns.
 
 Confirm the period-label format explicitly: show the user two or three actual values from the
 column (e.g. `Jan 2018`) and state the `PERIOD_FMT` that will be used (`%b %Y`).
@@ -127,6 +136,13 @@ column (e.g. `Jan 2018`) and state the `PERIOD_FMT` that will be used (`%b %Y`).
 | `<SEASON_LEN>` | Periods in one seasonal cycle | `12` monthly, `4` quarterly, `52` weekly |
 | `<MEASURES_TABLE>` | Home table of the measure being forecast | `_Measures` |
 | `<VALUE_MEASURE>` | Measure to forecast | `Total Demand` |
+| `<GRAIN_TABLE>` / `<GRAIN_COLUMN>` | Row grain of the detail table — one forecast per member | `Dim_Product` / `Product` |
+| `<ACTUAL_COLUMNS>` | Recent actual period columns shown beside the forecast | `6` |
+| `<MAX_ROWS>` | Max grain rows rendered; the rest are summarised away | `12` |
+| `<TILE_ID>` | Fresh 20-char hex for the landing-page tile | `05a849a161044267a877` |
+| `<PAGE_ID>` / `<PAGE_NAME>` | Target page id and its caption on the tile | `5c1e0d7b…` / `Demand Forecast` |
+| `<TILE_TOOLTIP>` | Landing-page tile tooltip | `Where is demand heading next?` |
+| `<NAV_ICON_TEAL>` | Registered name of the teal icon used on tiles | `nvforecastT.svg` |
 | `<HORIZON_TABLE>` | What-if parameter table name | `Forecast Horizon` |
 | `<HORIZON_COLUMN>` | Parameter column inside that table | `Forecast Horizon` |
 | `<HORIZON_MEASURE>` | `SELECTEDVALUE` measure the visuals consume | `Forecast Horizon Value` |
@@ -206,6 +222,43 @@ So the script never lets that happen:
 Both end with `plt.show()`, because Power BI captures the visual *only* from the final
 `plt.show()` — a script that exits without it renders blank.
 
+### The detail table forecasts every grain member separately
+
+The table is not a breakdown of the chart's single total — it **pivots to a grid** (rows =
+`<GRAIN_COLUMN>`, columns = periods) and fits its own model to each row, so each product carries
+its own forecast. Recent actual columns sit on the left in the normal palette and the forecast
+columns follow, shaded teal, so the boundary between fact and projection is unmistakable.
+
+Three deliberate constraints keep this usable:
+
+- **One fit per row, not four.** The chart compares additive vs multiplicative seasonality by AIC
+  and then backtests, which is three or four fits. Doing that per row would multiply run time by
+  the row count. The table tries additive seasonality, then trend-only, and stops at the first
+  that converges — roughly 5 s for 7 products versus about 20 s for the full comparison.
+- **A graceful ladder, never an exception.** A grain member can easily be all zeros, brand new, or
+  too short to model. Rows fall back seasonal-naive → trailing mean → zeros. One unmodellable
+  product must never take the whole visual down.
+- **Rows are capped at `<MAX_ROWS>`, ordered by total.** The subtitle states "top N of M" when
+  members are hidden, so a truncated grid can never be mistaken for the whole population. The
+  `Total` row sums only the rows shown, for exactly that reason.
+
+Column count is the real design limit: `<ACTUAL_COLUMNS>` + horizon must fit the visual width.
+Six actual columns plus a 10-period horizon is already 17 columns at 1484 px. Values are rendered
+compactly (`49.9M`, `183.5K`) because full digit groups do not fit.
+
+### Navigation must cover every idiom in the report
+
+A new page is only "added" once users can actually reach it. Reports commonly carry **two**
+navigation idioms at once, and the skill must satisfy both:
+
+- **Rail pages** — a 72 px shape at `(0,0,72,1080)` holding 44×44 buttons. Add one button at the
+  next free `y` slot.
+- **A landing/tile page** — no rail at all, just 380×220 `actionButton` tiles. Add one tile.
+
+Checking for the rail and cloning a button onto "all pages" is not enough: on a tile landing page
+that produces a stray floating button, and the tile that users actually look for is still missing.
+Both were real defects during this build.
+
 ## Schema reference (verified)
 
 Verified against the Desktop-generated projects in `Refrence Pbi project\` and the live
@@ -259,7 +312,9 @@ input cap, 5-minute Desktop timeout, and the rendered image is the last `plt.sho
    `<SCRIPT_LITERAL>` built from `forecast-chart.py` (tokens substituted, then escaped as a DAX
    literal). Position `96,250 1484×430`, z `16000`.
 5. **Report — table visual.** The same `python-visual.json` → `visuals/<TABLE_ID>/visual.json`,
-   with `<SCRIPT_LITERAL>` built from `forecast-table.py`. Position `96,700 1484×330`, z `15000`.
+   with `<SCRIPT_LITERAL>` built from `forecast-table.py`. Position `96,700 1484×370`, z `15000`.
+   This visual takes **four** projections, grain first:
+   `<GRAIN_TABLE>.<GRAIN_COLUMN>`, period, value measure, horizon measure.
    Omit if the user declined the detail table.
 6. **Report — horizon slicer.** `horizon-slicer.json` → `visuals/<HORIZON_SLICER_ID>/visual.json`.
    Omit if the horizon is fixed.
@@ -270,8 +325,14 @@ input cap, 5-minute Desktop timeout, and the rendered image is the last `plt.sho
    `resourcePackages` → `RegisteredResources` as `{"name","path","type":"Image"}`.
 9. **Report — registration.** Add the page to `pages.json` → `pageOrder`; optionally set
    `activePageName`.
-10. **Report — nav rail.** Clone the nav button into each page that **has a nav rail**, pointing
-    `visualContainerObjects.visualLink[0].properties.navigationSection` at the new page id.
+10. **Report — nav rail.** Clone the nav button into each page that **has a nav rail** (a shape at
+    `0,0,72,1080`), pointing `visualContainerObjects.visualLink[0].properties.navigationSection`
+    at the new page id. Skip pages without a rail.
+11. **Report — landing page tile.** If a landing/tile page exists, write `home-tile.json` →
+    `pages/<HOME_PAGE_ID>/visuals/<TILE_ID>/visual.json` using the **teal** icon variant. Place it
+    at the next free grid slot and **re-space the whole row** — tile rows are centred, so adding a
+    tile changes the x of every tile in that row (3 tiles start at x=350, 4 tiles start at x=140,
+    380 wide with 40 px gaps). Do not simply append at the end of the row.
 
 ## Composition notes
 
@@ -279,15 +340,20 @@ Canvas 1920×1080; nav rail 72 px; header 68 px; content starts at `x=96`, `y=90
 
 - Horizon slicer `95,136 253×91`, filter slicer `348,95 253×131` — both on the chrome strip above
   the cards, backgrounds/borders/shadows off so they sit flat on the page background.
-- Chart card `96,250 1484×430` (z 16000); detail table `96,700 1484×330` (z 15000).
+- Chart card `96,250 1484×430` (z 16000); detail table `96,700 1484×370` (z 15000).
 - Both Python visuals are white cards: background `#FFFFFF`, border `#E0E5EC` radius `15`,
   `dropShadow` Outer/BottomRight `#1F3A5F` 85% transparency, `shadowBlur 12`, `shadowDistance 3`.
   The visual's own `title` is **off** — the title is drawn inside the Python figure so it can carry
   the dynamic model name and accuracy subtitle.
 - Theme colours: history navy `#1F3A5F`, forecast teal `#0E9594`, labels `#5C7185`, gridlines
-  `#EDF1F6`, table zebra `#F7F9FC`. Positive `#0E9594` / negative `#C0392B` for the change column.
+  `#EDF1F6`, table zebra `#F7F9FC`, **forecast column wash `#EAF7F5`**.
 - The figure size in each script must match the visual's aspect ratio or the PNG is letterboxed:
-  chart `figsize=(14.5, 4.4)`, table `figsize=(14.5, 3.2)`.
+  chart `figsize=(14.5, 4.4)` for 1484×430, table `figsize=(14.5, 3.6)` for 1484×370. Changing a
+  visual's height means changing its `figsize` in the same commit.
+- **Landing-page tile** (only if the report has one): 380×220 at the next free slot, teal icon
+  variant, `iconSize 48D`, `topMargin 30L`, `roundEdge 15L`, white fill with `#EDF1F6` hover,
+  `dropShadow` preset `Center` `shadowBlur 15L` `shadowSpread 3L` transparency `70L`. Tile rows are
+  centred: 3 tiles start at x=350, 4 tiles start at x=140, 40 px gaps.
 - **Interactions:** the filter slicer cross-filters the Python visuals normally — the script
   simply receives fewer rows and re-fits. The horizon slicer must NOT filter the value measure;
   it reaches the script only as its own measure column.
@@ -307,7 +373,9 @@ Canvas 1920×1080; nav rail 72 px; header 68 px; content starts at `x=96`, `y=90
    Compare individual **keys** scoped to the visuals just written; comparing whole key sets across
    all visuals produces dozens of false positives. For this skill the only legitimately new keys
    are `objects.script.source` and `objects.script.provider`.
-5. **Navigation sweep** — every page given a nav button actually has the rail.
+5. **Navigation sweep** — every page given a nav button actually has the rail, AND the new page is
+   reachable from the landing/tile page if the report has one. Resolve every tile's
+   `navigationSection` against real page ids, and confirm the tile row is evenly spaced.
 6. **Run both scripts headless before opening Desktop**, emulating Desktop's wrapper:
    `matplotlib.use("Agg")`, build a synthetic `dataset` DataFrame, monkeypatch `plt.show` to
    `savefig`, execute the script extracted *from the visual JSON* (not the source file — this
@@ -316,10 +384,13 @@ Canvas 1920×1080; nav rail 72 px; header 68 px; content starts at `x=96`, `y=90
    renders the "environment is not ready" message rather than dying; pass an empty frame and a
    too-short series and confirm `bail()` renders.
 8. PBIP opens in Desktop with no errors and both visuals render.
-9. Behaviour checks: drag the horizon slicer and confirm the projection lengthens; select a filter
-   slicer value and confirm the forecast re-fits; confirm the subtitle names the model and shows
-   MAPE/RMSE; confirm the band widens with distance.
-10. User verifies in Desktop and screenshots the result as `chart.png`.
+9. Behaviour checks: drag the horizon slicer and confirm the projection lengthens **and the table
+   gains forecast columns**; select a filter slicer value and confirm both re-fit; confirm the chart
+   subtitle names the model and shows MAPE/RMSE; confirm the band widens with distance; confirm the
+   table's forecast columns are shaded and its `Total` row sums only the visible rows.
+10. **Navigation check in Desktop:** the new page is reachable from the rail on every rail page and
+    from the landing page tile; no stray rail button appears on the landing page.
+11. User verifies in Desktop and screenshots the result as `chart.png`.
 
 ## Universal model conventions (apply in EVERY skill)
 
