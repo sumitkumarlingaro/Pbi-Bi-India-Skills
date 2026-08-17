@@ -1,0 +1,36 @@
+table <TABLE_NAME>
+	lineageTag: <LT_00>
+
+	/// <DESCRIPTION_TEXT>
+	measure '<MEASURE_NAME>' = <DAX_EXPRESSION>
+		formatString: <FORMAT_STRING>
+		displayFolder: <DISPLAY_FOLDER>
+		lineageTag: <LT_01>
+
+		annotation DescriptionHash = <DAX_HASH>
+
+===============================================================================
+Placement notes (documentation - not part of the TMDL, do not copy this block)
+===============================================================================
+
+Indentation is TABS, never spaces:
+
+  measure           1 tab   inside the table block
+  /// description   1 tab   same level as `measure`, on the line DIRECTLY above
+                            it - a blank line in between detaches it and the
+                            description silently disappears from the model
+  properties        2 tabs
+  annotation        2 tabs, separated from the properties by ONE blank line and
+                            placed at the END of the measure block - after any
+                            formatStringDefinition or changedProperty block
+
+A multi-line description is consecutive `///` lines, all at the measure indent:
+
+	/// First line of the description.
+	/// Second line, shown as a new line in the field-list tooltip.
+	measure '<MEASURE_NAME>' = <DAX_EXPRESSION>
+
+The DescriptionHash annotation is written and read by describe-measures.py.
+It holds the first 12 hex characters of the SHA-1 of the measure's DAX with
+per-line whitespace stripped and blank lines dropped, so re-indenting the DAX
+does not count as drift but a real edit does.
