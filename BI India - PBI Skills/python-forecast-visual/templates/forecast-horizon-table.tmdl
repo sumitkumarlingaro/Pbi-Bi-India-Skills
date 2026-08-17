@@ -1,0 +1,28 @@
+table '<HORIZON_TABLE>'
+	lineageTag: <LT_01>
+
+	/// Number of future periods the forecast script projects. Driven by the horizon slicer; falls back to <DEFAULT_HORIZON> when nothing is selected, so the Python visuals always receive a valid horizon.
+	measure '<HORIZON_MEASURE>' = SELECTEDVALUE('<HORIZON_TABLE>'[<HORIZON_COLUMN>], <DEFAULT_HORIZON>)
+		formatString: 0
+		lineageTag: <LT_02>
+
+	column '<HORIZON_COLUMN>'
+		formatString: 0
+		lineageTag: <LT_03>
+		summarizeBy: sum
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 0
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	partition '<HORIZON_TABLE>' = calculated
+		mode: import
+		source = GENERATESERIES(1, <MAX_HORIZON>, 1)
+
+	annotation PBI_Id = <PBI_ID>
+

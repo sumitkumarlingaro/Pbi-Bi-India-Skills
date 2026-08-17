@@ -62,6 +62,9 @@ Serialization rules verified against Desktop-generated projects in `Refrence Pbi
 - Measure-driven fill (dataPoint): selector `{"data":[{"dataViewWildcard":{"matchingOption":1}}]}` with NO `metadata` key; matrix/table cell colors DO keep `metadata` = values queryRef.
 - `labelDisplayUnits: 1D` = none; Card (new) reference-label `field-<guid>` ids are shared across entries — clone objects wholesale + string-remap, never regenerate ids.
 - Calc table from `DISTINCT('T'[Col])`: `isNameInferred` + `sourceColumn: T[Col]` (unquoted), no `dataType`.
+- `dropShadow` keys are `show, position ('Outer'/'Inner'), preset ('BottomRight'/'Center'/'BottomCenter'), color, transparency, shadowBlur, shadowDistance, shadowSpread, angle`. There is **no `blur`** key — it is `shadowBlur`. `position` and `preset` do not mean what their names suggest, so copy an existing block rather than reasoning about them.
+
+> **Never hand-invent a formatting property name.** JSON validity does not imply schema validity — `json.load` accepts any key and Desktop only rejects it at open time ("An additional property 'x' was included in ..."). Grep the project for a visual that already uses the block and clone its exact key set; if none exists, build it once in Desktop by hand, save, and read the JSON back.
 
 ### 7. `## File map (apply in this order)`
 Numbered list linking each `templates/` file to its destination path, stating whether to CREATE a new file or APPEND into an existing one (and where: before `partition`, as sibling measures, etc.), plus mode-dependent omissions.
@@ -70,7 +73,11 @@ Numbered list linking each `templates/` file to its destination path, stating wh
 Layout and interplay: canvas grid (1920×1080, nav rail 72px, header 68px, content from x=96 y=90), positions/sizes, z-order, visual groups + `parentGroupName` (group-relative coords), interactions with slicers/bookmarks/other skills, theme colors (pos `#0E9594` / neg `#C0392B`, bg `#DCF2EF`/`#F9E4E1`, navy `#1F3A5F`, amber `#E9A13B`).
 
 ### 9. `## Validation`
-Checklist the builder runs after applying: `json.load` every touched file; **byte-check every touched file for a UTF-8 BOM and strip it** (PBIP requires UTF-8 without BOM — Desktop refuses to open the project otherwise, and `json.load`/`ConvertFrom-Json` will NOT catch it); PBIP opens in Desktop with no errors; then visual-specific behaviour checks (sort order, colors, slicer behaviour, edge cases like earliest period / blank data). End with: user verifies in Desktop and screenshots the result as `chart.png`.
+Checklist the builder runs after applying: `json.load` every touched file; **byte-check every touched file for a UTF-8 BOM and strip it** (PBIP requires UTF-8 without BOM — Desktop refuses to open the project otherwise, and `json.load`/`ConvertFrom-Json` will NOT catch it); **run the formatting-property sweep** (below); PBIP opens in Desktop with no errors; then visual-specific behaviour checks (sort order, colors, slicer behaviour, edge cases like earliest period / blank data). End with: user verifies in Desktop and screenshots the result as `chart.png`.
+
+> **Formatting-property sweep.** After a build, for every `objects` / `visualContainerObjects` block it wrote, check whether the build introduced any property key that appears **nowhere else in the report**. Legitimate properties are almost always already used by some Desktop-authored visual; a key unique to the visuals you just wrote is almost always invented and will be rejected at open time. Do NOT flag on "unique key set" — different visual types legitimately use different subsets, which produces dozens of false positives. Compare individual **keys**, scoped to the visuals the build touched. This catches the whole class of error that JSON and BOM validation cannot.
+
+> **Navigation sweep.** If the build cloned a nav button onto "every page", verify each target page actually has the nav rail (a shape at `0,0,72,1080`). Landing/tile pages have a different navigation idiom and must not receive rail buttons.
 
 > Never write PBIP files with PowerShell `Set-Content`/`Out-File`/`>` — on PowerShell 5.1 they all emit a BOM. Use the `edit`/`create` tools, Python `open(..., encoding="utf-8")`, or `[System.IO.File]::WriteAllText($p, $t, (New-Object System.Text.UTF8Encoding($false)))`.
 
