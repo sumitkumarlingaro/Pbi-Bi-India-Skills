@@ -1,0 +1,8 @@
+	/// Technical guard used by every time-related measure. Returns TRUE only when the period in context starts on or before the last date that actually has data, so future periods render blank instead of showing a misleading partial or zero value. Hidden on purpose - never place it in a visual.
+	measure 'ShowValueForDates' =
+			VAR LastDateWithData = CALCULATE ( MAX ( <FACT_DATE_COLUMN> ), REMOVEFILTERS () )
+			VAR FirstDateVisible = MIN ( '<DATE_TABLE>'[Date] )
+			RETURN
+			    FirstDateVisible <= LastDateWithData
+		isHidden
+		lineageTag: <LT_20>

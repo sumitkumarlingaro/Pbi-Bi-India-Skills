@@ -1,0 +1,202 @@
+	/// Absolute change in <BASE_MEASURE> versus the year-to-date at the same point last fiscal year. Blank unless both sides have a value, so an unmatched period shows nothing rather than a fake swing.
+	measure '<MEASURE_PREFIX> YOYTD' =
+			VAR ValueCurrentPeriod = [<MEASURE_PREFIX> YTD]
+			VAR ValuePreviousPeriod = [<MEASURE_PREFIX> PYTD]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( ValueCurrentPeriod ) && NOT ISBLANK ( ValuePreviousPeriod ),
+			        ValueCurrentPeriod - ValuePreviousPeriod
+			    )
+		formatString: #,0
+		displayFolder: <DISPLAY_FOLDER>\To-date growth
+		lineageTag: <LT_33>
+
+	/// Percentage change in <BASE_MEASURE> versus the year-to-date at the same point last fiscal year.
+	measure '<MEASURE_PREFIX> YOYTD %' =
+			DIVIDE (
+			    [<MEASURE_PREFIX> YOYTD],
+			    [<MEASURE_PREFIX> PYTD]
+			)
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: <DISPLAY_FOLDER>\To-date growth
+		lineageTag: <LT_34>
+
+	/// Absolute change in <BASE_MEASURE> versus the quarter-to-date at the same point last fiscal quarter. Blank unless both sides have a value, so an unmatched period shows nothing rather than a fake swing.
+	measure '<MEASURE_PREFIX> QOQTD' =
+			VAR ValueCurrentPeriod = [<MEASURE_PREFIX> QTD]
+			VAR ValuePreviousPeriod = [<MEASURE_PREFIX> PQTD]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( ValueCurrentPeriod ) && NOT ISBLANK ( ValuePreviousPeriod ),
+			        ValueCurrentPeriod - ValuePreviousPeriod
+			    )
+		formatString: #,0
+		displayFolder: <DISPLAY_FOLDER>\To-date growth
+		lineageTag: <LT_35>
+
+	/// Percentage change in <BASE_MEASURE> versus the quarter-to-date at the same point last fiscal quarter.
+	measure '<MEASURE_PREFIX> QOQTD %' =
+			DIVIDE (
+			    [<MEASURE_PREFIX> QOQTD],
+			    [<MEASURE_PREFIX> PQTD]
+			)
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: <DISPLAY_FOLDER>\To-date growth
+		lineageTag: <LT_36>
+
+	/// Absolute change in <BASE_MEASURE> versus the month-to-date at the same point last month. Blank unless both sides have a value, so an unmatched period shows nothing rather than a fake swing.
+	measure '<MEASURE_PREFIX> MOMTD' =
+			VAR ValueCurrentPeriod = [<MEASURE_PREFIX> MTD]
+			VAR ValuePreviousPeriod = [<MEASURE_PREFIX> PMTD]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( ValueCurrentPeriod ) && NOT ISBLANK ( ValuePreviousPeriod ),
+			        ValueCurrentPeriod - ValuePreviousPeriod
+			    )
+		formatString: #,0
+		displayFolder: <DISPLAY_FOLDER>\To-date growth
+		lineageTag: <LT_37>
+
+	/// Percentage change in <BASE_MEASURE> versus the month-to-date at the same point last month.
+	measure '<MEASURE_PREFIX> MOMTD %' =
+			DIVIDE (
+			    [<MEASURE_PREFIX> MOMTD],
+			    [<MEASURE_PREFIX> PMTD]
+			)
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: <DISPLAY_FOLDER>\To-date growth
+		lineageTag: <LT_38>
+
+	/// Year-to-date <BASE_MEASURE> for the previous fiscal year, measured only as far into that year as data exists in the current one. This is the correct baseline for year-to-date growth: comparing a part year against a complete prior year would always look like a collapse.
+	measure '<MEASURE_PREFIX> PYTD' =
+			IF (
+			    [ShowValueForDates],
+			    VAR PreviousFiscalYear = MAX ( '<DATE_TABLE>'[Fiscal Year Number] ) - 1
+			    VAR LastDayOfFiscalYearAvailable =
+			        CALCULATE (
+			            MAX ( '<DATE_TABLE>'[Day of Fiscal Year Number] ),
+			            REMOVEFILTERS (
+			        '<DATE_TABLE>'[Working Day],
+			        '<DATE_TABLE>'[Day of Week],
+			        '<DATE_TABLE>'[Day of Week Number]
+			    ),
+			            '<DATE_TABLE>'[DateWithSales] = TRUE
+			        )
+			    RETURN
+			        CALCULATE (
+			            [<BASE_MEASURE>],
+			            ALLEXCEPT ( '<DATE_TABLE>', <FILTER_KEEP_COLUMNS> ),
+			            '<DATE_TABLE>'[Fiscal Year Number] = PreviousFiscalYear,
+			            '<DATE_TABLE>'[Day of Fiscal Year Number] <= LastDayOfFiscalYearAvailable,
+			            '<DATE_TABLE>'[DateWithSales] = TRUE
+			        )
+			)
+		formatString: #,0
+		displayFolder: <DISPLAY_FOLDER>\To-date growth
+		lineageTag: <LT_48>
+
+	/// Quarter-to-date <BASE_MEASURE> for the previous fiscal quarter, cut off at the same month-and-day position reached in the current quarter. ISONORAFTER walks the month-in-quarter and day-of-month pair together so the cut-off is exact rather than approximate.
+	measure '<MEASURE_PREFIX> PQTD' =
+			IF (
+			    [ShowValueForDates],
+			    VAR LastMonthSelected = MAX ( <YEAR_MONTH_NUMBER_COLUMN> )
+			    VAR DaysOnLastMonth =
+			        CALCULATE (
+			            COUNTROWS ( '<DATE_TABLE>' ),
+			            ALLEXCEPT ( '<DATE_TABLE>', <FILTER_KEEP_COLUMNS> ),
+			            <YEAR_MONTH_NUMBER_COLUMN> = LastMonthSelected
+			        )
+			    VAR DaysLastMonthSelected =
+			        CALCULATE (
+			            COUNTROWS ( '<DATE_TABLE>' ),
+			            '<DATE_TABLE>'[DateWithSales] = TRUE,
+			            <YEAR_MONTH_NUMBER_COLUMN> = LastMonthSelected
+			        )
+			    VAR LastDayOfMonthWithSales =
+			        MAX (
+			            31 * ( DaysOnLastMonth = DaysLastMonthSelected ),
+			            CALCULATE (
+			                MAX ( '<DATE_TABLE>'[Day of Month Number] ),
+			                REMOVEFILTERS (
+			        '<DATE_TABLE>'[Working Day],
+			        '<DATE_TABLE>'[Day of Week],
+			        '<DATE_TABLE>'[Day of Week Number]
+			    ),
+			                <YEAR_MONTH_NUMBER_COLUMN> = LastMonthSelected,
+			                '<DATE_TABLE>'[DateWithSales] = TRUE
+			            )
+			        )
+			    VAR LastMonthInQuarterWithSales =
+			        CALCULATE (
+			            MAX ( '<DATE_TABLE>'[Fiscal Month in Quarter Number] ),
+			            REMOVEFILTERS (
+			        '<DATE_TABLE>'[Working Day],
+			        '<DATE_TABLE>'[Day of Week],
+			        '<DATE_TABLE>'[Day of Week Number]
+			    ),
+			            '<DATE_TABLE>'[DateWithSales] = TRUE
+			        )
+			    VAR PreviousFiscalYearQuarter = MAX ( '<DATE_TABLE>'[Fiscal Year Quarter Number] ) - 1
+			    VAR FilterQTD =
+			        FILTER (
+			            ALL ( '<DATE_TABLE>'[Fiscal Month in Quarter Number], '<DATE_TABLE>'[Day of Month Number] ),
+			            ISONORAFTER (
+			                '<DATE_TABLE>'[Fiscal Month in Quarter Number], LastMonthInQuarterWithSales, DESC,
+			                '<DATE_TABLE>'[Day of Month Number], LastDayOfMonthWithSales, DESC
+			            )
+			        )
+			    RETURN
+			        CALCULATE (
+			            [<BASE_MEASURE>],
+			            ALLEXCEPT ( '<DATE_TABLE>', <FILTER_KEEP_COLUMNS> ),
+			            '<DATE_TABLE>'[Fiscal Year Quarter Number] = PreviousFiscalYearQuarter,
+			            FilterQTD
+			        )
+			)
+		formatString: #,0
+		displayFolder: <DISPLAY_FOLDER>\To-date growth
+		lineageTag: <LT_49>
+
+	/// Month-to-date <BASE_MEASURE> for the previous month, cut off at the same day number reached in the current month. When the current month is complete the whole previous month is returned instead.
+	measure '<MEASURE_PREFIX> PMTD' =
+			IF (
+			    [ShowValueForDates],
+			    VAR LastMonthSelected = MAX ( <YEAR_MONTH_NUMBER_COLUMN> )
+			    VAR DaysOnLastMonth =
+			        CALCULATE (
+			            COUNTROWS ( '<DATE_TABLE>' ),
+			            ALLEXCEPT ( '<DATE_TABLE>', <FILTER_KEEP_COLUMNS> ),
+			            <YEAR_MONTH_NUMBER_COLUMN> = LastMonthSelected
+			        )
+			    VAR DaysLastMonthSelected =
+			        CALCULATE (
+			            COUNTROWS ( '<DATE_TABLE>' ),
+			            '<DATE_TABLE>'[DateWithSales] = TRUE,
+			            <YEAR_MONTH_NUMBER_COLUMN> = LastMonthSelected
+			        )
+			    VAR LastDayOfMonthWithSales =
+			        MAX (
+			            31 * ( DaysOnLastMonth = DaysLastMonthSelected ),
+			            CALCULATE (
+			                MAX ( '<DATE_TABLE>'[Day of Month Number] ),
+			                REMOVEFILTERS (
+			        '<DATE_TABLE>'[Working Day],
+			        '<DATE_TABLE>'[Day of Week],
+			        '<DATE_TABLE>'[Day of Week Number]
+			    ),
+			                <YEAR_MONTH_NUMBER_COLUMN> = LastMonthSelected,
+			                '<DATE_TABLE>'[DateWithSales] = TRUE
+			            )
+			        )
+			    VAR PreviousYearMonth = LastMonthSelected - 1
+			    RETURN
+			        CALCULATE (
+			            [<BASE_MEASURE>],
+			            ALLEXCEPT ( '<DATE_TABLE>', <FILTER_KEEP_COLUMNS> ),
+			            <YEAR_MONTH_NUMBER_COLUMN> = PreviousYearMonth,
+			            '<DATE_TABLE>'[Day of Month Number] <= LastDayOfMonthWithSales
+			        )
+			)
+		formatString: #,0
+		displayFolder: <DISPLAY_FOLDER>\To-date growth
+		lineageTag: <LT_50>

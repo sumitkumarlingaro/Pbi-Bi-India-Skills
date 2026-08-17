@@ -1,0 +1,86 @@
+	/// Moving average of daily <BASE_MEASURE> over the trailing 30 days. Days without data are excluded from the average, and the measure stays blank until a full 30 days of history exists so the line does not start with a misleading ramp.
+	measure '<MEASURE_PREFIX> AVG 30D' =
+			IF (
+			    [ShowValueForDates],
+			    VAR LastDayMAT = MAX ( '<DATE_TABLE>'[Sequential Day Number] )
+			    VAR FirstDayMAT = LastDayMAT - 29
+			    VAR PeriodDays =
+			        CALCULATETABLE (
+			            VALUES ( '<DATE_TABLE>'[Sequential Day Number] ),
+			            ALLEXCEPT ( '<DATE_TABLE>', <FILTER_KEEP_COLUMNS> ),
+			            '<DATE_TABLE>'[Sequential Day Number] >= FirstDayMAT
+			                && '<DATE_TABLE>'[Sequential Day Number] <= LastDayMAT,
+			            '<DATE_TABLE>'[DateWithSales] = TRUE
+			        )
+			    VAR FirstDayWithData = CALCULATE ( INT ( MIN ( <FACT_DATE_COLUMN> ) ), REMOVEFILTERS () )
+			    VAR FirstDayInPeriod = MINX ( PeriodDays, '<DATE_TABLE>'[Sequential Day Number] )
+			    RETURN
+			        IF (
+			            FirstDayWithData <= FirstDayInPeriod,
+			            CALCULATE (
+			                AVERAGEX ( PeriodDays, [<BASE_MEASURE>] ),
+			                REMOVEFILTERS ( '<DATE_TABLE>' )
+			            )
+			        )
+			)
+		formatString: #,0
+		displayFolder: <DISPLAY_FOLDER>\Moving averages
+		lineageTag: <LT_59>
+
+	/// Moving average of daily <BASE_MEASURE> over the trailing three months. Days without data are excluded from the average, and the measure stays blank until a full three months of history exists so the line does not start with a misleading ramp.
+	measure '<MEASURE_PREFIX> AVG 3M' =
+			IF (
+			    [ShowValueForDates],
+			    VAR LastDayMAT = MAX ( '<DATE_TABLE>'[Sequential Day Number] )
+			    VAR FirstDayMAT = INT ( EDATE ( LastDayMAT + 1, -3 ) )
+			    VAR PeriodDays =
+			        CALCULATETABLE (
+			            VALUES ( '<DATE_TABLE>'[Sequential Day Number] ),
+			            ALLEXCEPT ( '<DATE_TABLE>', <FILTER_KEEP_COLUMNS> ),
+			            '<DATE_TABLE>'[Sequential Day Number] >= FirstDayMAT
+			                && '<DATE_TABLE>'[Sequential Day Number] <= LastDayMAT,
+			            '<DATE_TABLE>'[DateWithSales] = TRUE
+			        )
+			    VAR FirstDayWithData = CALCULATE ( INT ( MIN ( <FACT_DATE_COLUMN> ) ), REMOVEFILTERS () )
+			    VAR FirstDayInPeriod = MINX ( PeriodDays, '<DATE_TABLE>'[Sequential Day Number] )
+			    RETURN
+			        IF (
+			            FirstDayWithData <= FirstDayInPeriod,
+			            CALCULATE (
+			                AVERAGEX ( PeriodDays, [<BASE_MEASURE>] ),
+			                REMOVEFILTERS ( '<DATE_TABLE>' )
+			            )
+			        )
+			)
+		formatString: #,0
+		displayFolder: <DISPLAY_FOLDER>\Moving averages
+		lineageTag: <LT_60>
+
+	/// Moving average of daily <BASE_MEASURE> over the trailing one year. Days without data are excluded from the average, and the measure stays blank until a full one year of history exists so the line does not start with a misleading ramp.
+	measure '<MEASURE_PREFIX> AVG 1Y' =
+			IF (
+			    [ShowValueForDates],
+			    VAR LastDayMAT = MAX ( '<DATE_TABLE>'[Sequential Day Number] )
+			    VAR FirstDayMAT = INT ( EDATE ( LastDayMAT + 1, -12 ) )
+			    VAR PeriodDays =
+			        CALCULATETABLE (
+			            VALUES ( '<DATE_TABLE>'[Sequential Day Number] ),
+			            ALLEXCEPT ( '<DATE_TABLE>', <FILTER_KEEP_COLUMNS> ),
+			            '<DATE_TABLE>'[Sequential Day Number] >= FirstDayMAT
+			                && '<DATE_TABLE>'[Sequential Day Number] <= LastDayMAT,
+			            '<DATE_TABLE>'[DateWithSales] = TRUE
+			        )
+			    VAR FirstDayWithData = CALCULATE ( INT ( MIN ( <FACT_DATE_COLUMN> ) ), REMOVEFILTERS () )
+			    VAR FirstDayInPeriod = MINX ( PeriodDays, '<DATE_TABLE>'[Sequential Day Number] )
+			    RETURN
+			        IF (
+			            FirstDayWithData <= FirstDayInPeriod,
+			            CALCULATE (
+			                AVERAGEX ( PeriodDays, [<BASE_MEASURE>] ),
+			                REMOVEFILTERS ( '<DATE_TABLE>' )
+			            )
+			        )
+			)
+		formatString: #,0
+		displayFolder: <DISPLAY_FOLDER>\Moving averages
+		lineageTag: <LT_61>

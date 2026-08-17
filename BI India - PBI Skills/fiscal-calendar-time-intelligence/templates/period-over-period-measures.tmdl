@@ -1,0 +1,254 @@
+	/// <BASE_MEASURE> for the equivalent period one year earlier, shifted by twelve months. When the period in context is a full month it compares against the full prior-year month; when it is partial it compares against the same partial slice, so a part-month is never measured against a whole one.
+	measure '<MEASURE_PREFIX> PY' =
+			VAR MonthsOffset = 12
+			RETURN
+			    IF (
+			        [ShowValueForDates],
+			        SUMX (
+			            SUMMARIZE ( '<DATE_TABLE>', <YEAR_MONTH_NUMBER_COLUMN> ),
+			            VAR CurrentYearMonthNumber = <YEAR_MONTH_NUMBER_COLUMN>
+			            VAR PreviousYearMonthNumber = CurrentYearMonthNumber - MonthsOffset
+			            VAR DaysOnMonth =
+			                CALCULATE (
+			                    COUNTROWS ( '<DATE_TABLE>' ),
+			                    ALLEXCEPT ( '<DATE_TABLE>', <YEAR_MONTH_NUMBER_COLUMN>, <FILTER_KEEP_COLUMNS> )
+			                )
+			            VAR DaysSelected =
+			                CALCULATE (
+			                    COUNTROWS ( '<DATE_TABLE>' ),
+			                    '<DATE_TABLE>'[DateWithSales] = TRUE
+			                )
+			            RETURN
+			                IF (
+			                    DaysOnMonth = DaysSelected,
+			                    CALCULATE (
+			                        [<BASE_MEASURE>],
+			                        ALLEXCEPT ( '<DATE_TABLE>', <FILTER_KEEP_COLUMNS> ),
+			                        <YEAR_MONTH_NUMBER_COLUMN> = PreviousYearMonthNumber
+			                    ),
+			                    CALCULATE (
+			                        [<BASE_MEASURE>],
+			                        ALLEXCEPT ( '<DATE_TABLE>', <FILTER_KEEP_COLUMNS> ),
+			                        <YEAR_MONTH_NUMBER_COLUMN> = PreviousYearMonthNumber,
+			                        CALCULATETABLE (
+			                            VALUES ( '<DATE_TABLE>'[Day of Month Number] ),
+			                            ALLEXCEPT (
+			                                '<DATE_TABLE>',
+			                                '<DATE_TABLE>'[Day of Month Number],
+			                                '<DATE_TABLE>'[Date]
+			                            ),
+			                            <YEAR_MONTH_NUMBER_COLUMN> = CurrentYearMonthNumber,
+			                            '<DATE_TABLE>'[DateWithSales] = TRUE
+			                        )
+			                    )
+			                )
+			        )
+			    )
+		formatString: #,0
+		displayFolder: <DISPLAY_FOLDER>\Period-over-period
+		lineageTag: <LT_24>
+
+	/// <BASE_MEASURE> for the equivalent period one fiscal quarter earlier, shifted by three months. Uses the same full-versus-partial month logic as the prior-year measure so the comparison stays like-for-like.
+	measure '<MEASURE_PREFIX> PQ' =
+			VAR MonthsOffset = 3
+			RETURN
+			    IF (
+			        [ShowValueForDates],
+			        SUMX (
+			            SUMMARIZE ( '<DATE_TABLE>', <YEAR_MONTH_NUMBER_COLUMN> ),
+			            VAR CurrentYearMonthNumber = <YEAR_MONTH_NUMBER_COLUMN>
+			            VAR PreviousYearMonthNumber = CurrentYearMonthNumber - MonthsOffset
+			            VAR DaysOnMonth =
+			                CALCULATE (
+			                    COUNTROWS ( '<DATE_TABLE>' ),
+			                    ALLEXCEPT ( '<DATE_TABLE>', <YEAR_MONTH_NUMBER_COLUMN>, <FILTER_KEEP_COLUMNS> )
+			                )
+			            VAR DaysSelected =
+			                CALCULATE (
+			                    COUNTROWS ( '<DATE_TABLE>' ),
+			                    '<DATE_TABLE>'[DateWithSales] = TRUE
+			                )
+			            RETURN
+			                IF (
+			                    DaysOnMonth = DaysSelected,
+			                    CALCULATE (
+			                        [<BASE_MEASURE>],
+			                        ALLEXCEPT ( '<DATE_TABLE>', <FILTER_KEEP_COLUMNS> ),
+			                        <YEAR_MONTH_NUMBER_COLUMN> = PreviousYearMonthNumber
+			                    ),
+			                    CALCULATE (
+			                        [<BASE_MEASURE>],
+			                        ALLEXCEPT ( '<DATE_TABLE>', <FILTER_KEEP_COLUMNS> ),
+			                        <YEAR_MONTH_NUMBER_COLUMN> = PreviousYearMonthNumber,
+			                        CALCULATETABLE (
+			                            VALUES ( '<DATE_TABLE>'[Day of Month Number] ),
+			                            ALLEXCEPT (
+			                                '<DATE_TABLE>',
+			                                '<DATE_TABLE>'[Day of Month Number],
+			                                '<DATE_TABLE>'[Date]
+			                            ),
+			                            <YEAR_MONTH_NUMBER_COLUMN> = CurrentYearMonthNumber,
+			                            '<DATE_TABLE>'[DateWithSales] = TRUE
+			                        )
+			                    )
+			                )
+			        )
+			    )
+		formatString: #,0
+		displayFolder: <DISPLAY_FOLDER>\Period-over-period
+		lineageTag: <LT_25>
+
+	/// <BASE_MEASURE> for the equivalent period one month earlier. Uses the same full-versus-partial month logic as the prior-year measure so a part-month is compared only against the same part of the previous month.
+	measure '<MEASURE_PREFIX> PM' =
+			VAR MonthsOffset = 1
+			RETURN
+			    IF (
+			        [ShowValueForDates],
+			        SUMX (
+			            SUMMARIZE ( '<DATE_TABLE>', <YEAR_MONTH_NUMBER_COLUMN> ),
+			            VAR CurrentYearMonthNumber = <YEAR_MONTH_NUMBER_COLUMN>
+			            VAR PreviousYearMonthNumber = CurrentYearMonthNumber - MonthsOffset
+			            VAR DaysOnMonth =
+			                CALCULATE (
+			                    COUNTROWS ( '<DATE_TABLE>' ),
+			                    ALLEXCEPT ( '<DATE_TABLE>', <YEAR_MONTH_NUMBER_COLUMN>, <FILTER_KEEP_COLUMNS> )
+			                )
+			            VAR DaysSelected =
+			                CALCULATE (
+			                    COUNTROWS ( '<DATE_TABLE>' ),
+			                    '<DATE_TABLE>'[DateWithSales] = TRUE
+			                )
+			            RETURN
+			                IF (
+			                    DaysOnMonth = DaysSelected,
+			                    CALCULATE (
+			                        [<BASE_MEASURE>],
+			                        ALLEXCEPT ( '<DATE_TABLE>', <FILTER_KEEP_COLUMNS> ),
+			                        <YEAR_MONTH_NUMBER_COLUMN> = PreviousYearMonthNumber
+			                    ),
+			                    CALCULATE (
+			                        [<BASE_MEASURE>],
+			                        ALLEXCEPT ( '<DATE_TABLE>', <FILTER_KEEP_COLUMNS> ),
+			                        <YEAR_MONTH_NUMBER_COLUMN> = PreviousYearMonthNumber,
+			                        CALCULATETABLE (
+			                            VALUES ( '<DATE_TABLE>'[Day of Month Number] ),
+			                            ALLEXCEPT (
+			                                '<DATE_TABLE>',
+			                                '<DATE_TABLE>'[Day of Month Number],
+			                                '<DATE_TABLE>'[Date]
+			                            ),
+			                            <YEAR_MONTH_NUMBER_COLUMN> = CurrentYearMonthNumber,
+			                            '<DATE_TABLE>'[DateWithSales] = TRUE
+			                        )
+			                    )
+			                )
+			        )
+			    )
+		formatString: #,0
+		displayFolder: <DISPLAY_FOLDER>\Period-over-period
+		lineageTag: <LT_26>
+
+	/// Absolute change in <BASE_MEASURE> versus the same period one year earlier. Blank unless both sides have a value, so an unmatched period shows nothing rather than a fake swing.
+	measure '<MEASURE_PREFIX> YOY' =
+			VAR ValueCurrentPeriod = [<BASE_MEASURE>]
+			VAR ValuePreviousPeriod = [<MEASURE_PREFIX> PY]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( ValueCurrentPeriod ) && NOT ISBLANK ( ValuePreviousPeriod ),
+			        ValueCurrentPeriod - ValuePreviousPeriod
+			    )
+		formatString: #,0
+		displayFolder: <DISPLAY_FOLDER>\Period-over-period
+		lineageTag: <LT_27>
+
+	/// Percentage change in <BASE_MEASURE> versus the same period one year earlier.
+	measure '<MEASURE_PREFIX> YOY %' =
+			DIVIDE (
+			    [<MEASURE_PREFIX> YOY],
+			    [<MEASURE_PREFIX> PY]
+			)
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: <DISPLAY_FOLDER>\Period-over-period
+		lineageTag: <LT_28>
+
+	/// Absolute change in <BASE_MEASURE> versus the same period one fiscal quarter earlier. Blank unless both sides have a value, so an unmatched period shows nothing rather than a fake swing.
+	measure '<MEASURE_PREFIX> QOQ' =
+			VAR ValueCurrentPeriod = [<BASE_MEASURE>]
+			VAR ValuePreviousPeriod = [<MEASURE_PREFIX> PQ]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( ValueCurrentPeriod ) && NOT ISBLANK ( ValuePreviousPeriod ),
+			        ValueCurrentPeriod - ValuePreviousPeriod
+			    )
+		formatString: #,0
+		displayFolder: <DISPLAY_FOLDER>\Period-over-period
+		lineageTag: <LT_29>
+
+	/// Percentage change in <BASE_MEASURE> versus the same period one fiscal quarter earlier.
+	measure '<MEASURE_PREFIX> QOQ %' =
+			DIVIDE (
+			    [<MEASURE_PREFIX> QOQ],
+			    [<MEASURE_PREFIX> PQ]
+			)
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: <DISPLAY_FOLDER>\Period-over-period
+		lineageTag: <LT_30>
+
+	/// Absolute change in <BASE_MEASURE> versus the same period one month earlier. Blank unless both sides have a value, so an unmatched period shows nothing rather than a fake swing.
+	measure '<MEASURE_PREFIX> MOM' =
+			VAR ValueCurrentPeriod = [<BASE_MEASURE>]
+			VAR ValuePreviousPeriod = [<MEASURE_PREFIX> PM]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( ValueCurrentPeriod ) && NOT ISBLANK ( ValuePreviousPeriod ),
+			        ValueCurrentPeriod - ValuePreviousPeriod
+			    )
+		formatString: #,0
+		displayFolder: <DISPLAY_FOLDER>\Period-over-period
+		lineageTag: <LT_31>
+
+	/// Percentage change in <BASE_MEASURE> versus the same period one month earlier.
+	measure '<MEASURE_PREFIX> MOM %' =
+			DIVIDE (
+			    [<MEASURE_PREFIX> MOM],
+			    [<MEASURE_PREFIX> PM]
+			)
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: <DISPLAY_FOLDER>\Period-over-period
+		lineageTag: <LT_32>
+
+	/// Automatically returns the prior-period <BASE_MEASURE> that matches the level being displayed: month over month at month level, quarter over quarter at fiscal quarter level and year over year at fiscal year level. Only works when the visual uses the Fiscal hierarchy columns.
+	measure '<MEASURE_PREFIX> PP' =
+			SWITCH (
+			    TRUE,
+			    ISINSCOPE ( '<DATE_TABLE>'[<YEAR_MONTH_COLUMN>] ), [<MEASURE_PREFIX> PM],
+			    ISINSCOPE ( '<DATE_TABLE>'[Fiscal Year Quarter] ), [<MEASURE_PREFIX> PQ],
+			    ISINSCOPE ( '<DATE_TABLE>'[Fiscal Year] ), [<MEASURE_PREFIX> PY]
+			)
+		formatString: #,0
+		displayFolder: <DISPLAY_FOLDER>\Period-over-period
+		lineageTag: <LT_45>
+
+	/// Automatically returns the absolute period-over-period change that matches the level being displayed: month over month at month level, quarter over quarter at fiscal quarter level and year over year at fiscal year level. Only works when the visual uses the Fiscal hierarchy columns.
+	measure '<MEASURE_PREFIX> POP' =
+			SWITCH (
+			    TRUE,
+			    ISINSCOPE ( '<DATE_TABLE>'[<YEAR_MONTH_COLUMN>] ), [<MEASURE_PREFIX> MOM],
+			    ISINSCOPE ( '<DATE_TABLE>'[Fiscal Year Quarter] ), [<MEASURE_PREFIX> QOQ],
+			    ISINSCOPE ( '<DATE_TABLE>'[Fiscal Year] ), [<MEASURE_PREFIX> YOY]
+			)
+		formatString: #,0
+		displayFolder: <DISPLAY_FOLDER>\Period-over-period
+		lineageTag: <LT_46>
+
+	/// Automatically returns the percentage period-over-period change that matches the level being displayed: month over month at month level, quarter over quarter at fiscal quarter level and year over year at fiscal year level. Only works when the visual uses the Fiscal hierarchy columns.
+	measure '<MEASURE_PREFIX> POP %' =
+			SWITCH (
+			    TRUE,
+			    ISINSCOPE ( '<DATE_TABLE>'[<YEAR_MONTH_COLUMN>] ), [<MEASURE_PREFIX> MOM %],
+			    ISINSCOPE ( '<DATE_TABLE>'[Fiscal Year Quarter] ), [<MEASURE_PREFIX> QOQ %],
+			    ISINSCOPE ( '<DATE_TABLE>'[Fiscal Year] ), [<MEASURE_PREFIX> YOY %]
+			)
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: <DISPLAY_FOLDER>\Period-over-period
+		lineageTag: <LT_47>

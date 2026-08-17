@@ -1,0 +1,15 @@
+	hierarchy Fiscal
+		lineageTag: <LT_16>
+
+		level 'Fiscal Year'
+			lineageTag: <LT_17>
+			column: 'Fiscal Year'
+
+		level 'Fiscal Year Quarter'
+			lineageTag: <LT_18>
+			column: 'Fiscal Year Quarter'
+
+		level Month
+			lineageTag: <LT_19>
+			column: Month
+

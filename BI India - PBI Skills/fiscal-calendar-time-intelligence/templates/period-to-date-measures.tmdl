@@ -1,0 +1,53 @@
+	/// Fiscal year-to-date <BASE_MEASURE>. Accumulates from the first day of the fiscal year to the last day in context, then resets at the start of the next fiscal year. Built from the fiscal day and year index columns rather than DATESYTD, so it stays correct for any fiscal year start month.
+	measure '<MEASURE_PREFIX> YTD' =
+			IF (
+			    [ShowValueForDates],
+			    VAR LastDayAvailable = MAX ( '<DATE_TABLE>'[Day of Fiscal Year Number] )
+			    VAR LastFiscalYearAvailable = MAX ( '<DATE_TABLE>'[Fiscal Year Number] )
+			    RETURN
+			        CALCULATE (
+			            [<BASE_MEASURE>],
+			            ALLEXCEPT ( '<DATE_TABLE>', <FILTER_KEEP_COLUMNS> ),
+			            '<DATE_TABLE>'[Day of Fiscal Year Number] <= LastDayAvailable,
+			            '<DATE_TABLE>'[Fiscal Year Number] = LastFiscalYearAvailable
+			        )
+			)
+		formatString: #,0
+		displayFolder: <DISPLAY_FOLDER>\Period-to-date
+		lineageTag: <LT_21>
+
+	/// Fiscal quarter-to-date <BASE_MEASURE>, resetting at the start of every fiscal quarter. DATESQTD cannot be used here because it always assumes calendar quarters and would return the wrong window whenever the fiscal year does not start in January, April, July or October.
+	measure '<MEASURE_PREFIX> QTD' =
+			IF (
+			    [ShowValueForDates],
+			    VAR LastDayAvailable = MAX ( '<DATE_TABLE>'[Day of Fiscal Year Number] )
+			    VAR LastFiscalYearQuarterAvailable = MAX ( '<DATE_TABLE>'[Fiscal Year Quarter Number] )
+			    RETURN
+			        CALCULATE (
+			            [<BASE_MEASURE>],
+			            ALLEXCEPT ( '<DATE_TABLE>', <FILTER_KEEP_COLUMNS> ),
+			            '<DATE_TABLE>'[Day of Fiscal Year Number] <= LastDayAvailable,
+			            '<DATE_TABLE>'[Fiscal Year Quarter Number] = LastFiscalYearQuarterAvailable
+			        )
+			)
+		formatString: #,0
+		displayFolder: <DISPLAY_FOLDER>\Period-to-date
+		lineageTag: <LT_22>
+
+	/// Month-to-date <BASE_MEASURE>, resetting on the first day of every month. Filters the low-cardinality day-of-month column rather than the day-of-fiscal-year column, which is a deliberate query performance optimisation.
+	measure '<MEASURE_PREFIX> MTD' =
+			IF (
+			    [ShowValueForDates],
+			    VAR LastDayAvailable = MAX ( '<DATE_TABLE>'[Day of Month Number] )
+			    VAR LastYearMonthAvailable = MAX ( <YEAR_MONTH_NUMBER_COLUMN> )
+			    RETURN
+			        CALCULATE (
+			            [<BASE_MEASURE>],
+			            ALLEXCEPT ( '<DATE_TABLE>', <FILTER_KEEP_COLUMNS> ),
+			            '<DATE_TABLE>'[Day of Month Number] <= LastDayAvailable,
+			            <YEAR_MONTH_NUMBER_COLUMN> = LastYearMonthAvailable
+			        )
+			)
+		formatString: #,0
+		displayFolder: <DISPLAY_FOLDER>\Period-to-date
+		lineageTag: <LT_23>

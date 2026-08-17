@@ -1,0 +1,136 @@
+	column 'Sequential Day Number' = INT ( '<DATE_TABLE>'[Date] )
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		lineageTag: <LT_01>
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fiscal Year Number' = YEAR ( '<DATE_TABLE>'[Date] ) + 1 * ( <FISCAL_START_MONTH> > 1 && MONTH ( '<DATE_TABLE>'[Date] ) >= <FISCAL_START_MONTH> )
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		lineageTag: <LT_02>
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fiscal Year' = <FISCAL_YEAR_LABEL_EXPRESSION>
+		dataType: string
+		summarizeBy: none
+		sortByColumn: 'Fiscal Year Number'
+		lineageTag: <LT_03>
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fiscal Month Number' = MONTH ( '<DATE_TABLE>'[Date] ) - <FISCAL_START_MONTH> + 1 + 12 * ( MONTH ( '<DATE_TABLE>'[Date] ) < <FISCAL_START_MONTH> )
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		lineageTag: <LT_04>
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fiscal Quarter Number' = ROUNDUP ( '<DATE_TABLE>'[Fiscal Month Number] / 3, 0 )
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		lineageTag: <LT_05>
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fiscal Month in Quarter Number' = MOD ( '<DATE_TABLE>'[Fiscal Month Number] - 1, 3 ) + 1
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		lineageTag: <LT_06>
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fiscal Quarter' = "FQ" & '<DATE_TABLE>'[Fiscal Quarter Number]
+		dataType: string
+		summarizeBy: none
+		sortByColumn: 'Fiscal Quarter Number'
+		lineageTag: <LT_07>
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fiscal Year Quarter' = "FQ" & '<DATE_TABLE>'[Fiscal Quarter Number] & " " & '<DATE_TABLE>'[Fiscal Year]
+		dataType: string
+		summarizeBy: none
+		sortByColumn: 'Fiscal Year Quarter Number'
+		lineageTag: <LT_08>
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fiscal Year Quarter Number' = '<DATE_TABLE>'[Fiscal Year Number] * 4 + '<DATE_TABLE>'[Fiscal Quarter Number] - 1
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		lineageTag: <LT_09>
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Day of Month Number' = DAY ( '<DATE_TABLE>'[Date] )
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		lineageTag: <LT_10>
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Day of Fiscal Year Number' =
+			VAR CurrentDate = '<DATE_TABLE>'[Date]
+			VAR FirstDayOfFiscalYear = DATE ( '<DATE_TABLE>'[Fiscal Year Number] - 1 * ( <FISCAL_START_MONTH> > 1 ), <FISCAL_START_MONTH>, 1 )
+			RETURN
+			    SUMX (
+			        CALENDAR ( FirstDayOfFiscalYear, CurrentDate ),
+			        1 * ( MONTH ( [Date] ) <> 2 || DAY ( [Date] ) <> 29 )
+			    )
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		lineageTag: <LT_11>
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Day of Week' = FORMAT ( '<DATE_TABLE>'[Date], "ddd" )
+		dataType: string
+		summarizeBy: none
+		sortByColumn: 'Day of Week Number'
+		lineageTag: <LT_12>
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Day of Week Number' = WEEKDAY ( '<DATE_TABLE>'[Date], 1 )
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		lineageTag: <LT_13>
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Working Day' = IF ( WEEKDAY ( '<DATE_TABLE>'[Date], 1 ) IN { 2, 3, 4, 5, 6 }, "Working Day", "Non-Working Day" )
+		dataType: string
+		summarizeBy: none
+		lineageTag: <LT_14>
+
+		annotation SummarizationSetBy = Automatic
+
+	column DateWithSales = '<DATE_TABLE>'[Date] <= MAX ( <FACT_DATE_COLUMN> )
+		dataType: boolean
+		isHidden
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		summarizeBy: none
+		lineageTag: <LT_15>
+
+		annotation SummarizationSetBy = Automatic
+

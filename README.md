@@ -28,6 +28,7 @@ needed, a `templates/` folder with TMDL / PBIR JSON / theme assets.
 | **parent-child-hierarchies** | Drillable ragged org-chart hierarchy from any self-referencing table (SQLBI PATH pattern) — level columns, rollup KPI measures that hide blank drill rows, stepped matrix |
 | **cumulative-trend-chart** | Running-total trend visuals (SQLBI Cumulative total pattern) — date-based RT line with optional Year/Quarter/Month reset (YTD pace), plus sortable-column RT matrix; works at every date-hierarchy level |
 | **rank-change-chart** | Rank movement analysis — matrix with current rank, prior-period rank and colour-coded ▲▼ movement badge, plus an inverted-axis bump chart; one level-aware rank measure works at every matrix level, with a dynamic Top N slider and optional runtime-switchable hierarchy |
+| **fiscal-calendar-time-intelligence** | Full time intelligence layer for any fiscal year start (Apr–Mar, Jul–Jun, …) — 15 fiscal index columns plus up to 42 measures (YTD/QTD/MTD, prior period, growth, to-date growth, to-date vs full prior, moving annual totals, moving averages) built without `DATESQTD`, which always assumes calendar quarters; blanks future periods, keeps working-day slicers correct and never compares a part period to a whole one |
 | **git-push-pull** | Guides anyone through pulling and pushing changes in any repository — asks which repo, branch and scope, then runs every git command safely |
 
 Run `.\install.ps1 -List` for the authoritative list in your working copy.

@@ -1,0 +1,116 @@
+	/// Absolute change in <BASE_MEASURE> versus the whole of the previous fiscal year. Blank unless both sides have a value, so an unmatched period shows nothing rather than a fake swing.
+	measure '<MEASURE_PREFIX> YTDOPY' =
+			VAR ValueCurrentPeriod = [<MEASURE_PREFIX> YTD]
+			VAR ValuePreviousPeriod = [<MEASURE_PREFIX> PYC]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( ValueCurrentPeriod ) && NOT ISBLANK ( ValuePreviousPeriod ),
+			        ValueCurrentPeriod - ValuePreviousPeriod
+			    )
+		formatString: #,0
+		displayFolder: <DISPLAY_FOLDER>\To-date vs full prior
+		lineageTag: <LT_39>
+
+	/// Percentage change in <BASE_MEASURE> versus the whole of the previous fiscal year.
+	measure '<MEASURE_PREFIX> YTDOPY %' =
+			DIVIDE (
+			    [<MEASURE_PREFIX> YTDOPY],
+			    [<MEASURE_PREFIX> PYC]
+			)
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: <DISPLAY_FOLDER>\To-date vs full prior
+		lineageTag: <LT_40>
+
+	/// Absolute change in <BASE_MEASURE> versus the whole of the previous fiscal quarter. Blank unless both sides have a value, so an unmatched period shows nothing rather than a fake swing.
+	measure '<MEASURE_PREFIX> QTDOPQ' =
+			VAR ValueCurrentPeriod = [<MEASURE_PREFIX> QTD]
+			VAR ValuePreviousPeriod = [<MEASURE_PREFIX> PQC]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( ValueCurrentPeriod ) && NOT ISBLANK ( ValuePreviousPeriod ),
+			        ValueCurrentPeriod - ValuePreviousPeriod
+			    )
+		formatString: #,0
+		displayFolder: <DISPLAY_FOLDER>\To-date vs full prior
+		lineageTag: <LT_41>
+
+	/// Percentage change in <BASE_MEASURE> versus the whole of the previous fiscal quarter.
+	measure '<MEASURE_PREFIX> QTDOPQ %' =
+			DIVIDE (
+			    [<MEASURE_PREFIX> QTDOPQ],
+			    [<MEASURE_PREFIX> PQC]
+			)
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: <DISPLAY_FOLDER>\To-date vs full prior
+		lineageTag: <LT_42>
+
+	/// Absolute change in <BASE_MEASURE> versus the whole of the previous month. Blank unless both sides have a value, so an unmatched period shows nothing rather than a fake swing.
+	measure '<MEASURE_PREFIX> MTDOPM' =
+			VAR ValueCurrentPeriod = [<MEASURE_PREFIX> MTD]
+			VAR ValuePreviousPeriod = [<MEASURE_PREFIX> PMC]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( ValueCurrentPeriod ) && NOT ISBLANK ( ValuePreviousPeriod ),
+			        ValueCurrentPeriod - ValuePreviousPeriod
+			    )
+		formatString: #,0
+		displayFolder: <DISPLAY_FOLDER>\To-date vs full prior
+		lineageTag: <LT_43>
+
+	/// Percentage change in <BASE_MEASURE> versus the whole of the previous month.
+	measure '<MEASURE_PREFIX> MTDOPM %' =
+			DIVIDE (
+			    [<MEASURE_PREFIX> MTDOPM],
+			    [<MEASURE_PREFIX> PMC]
+			)
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: <DISPLAY_FOLDER>\To-date vs full prior
+		lineageTag: <LT_44>
+
+	/// <BASE_MEASURE> for the entire previous fiscal year, used as a benchmark for to-date measures. HASONEVALUE keeps it blank unless exactly one fiscal year is in context, because 'the previous fiscal year' is meaningless across a range.
+	measure '<MEASURE_PREFIX> PYC' =
+			IF (
+			    [ShowValueForDates] && HASONEVALUE ( '<DATE_TABLE>'[Fiscal Year Number] ),
+			    VAR PreviousPeriod = MAX ( '<DATE_TABLE>'[Fiscal Year Number] ) - 1
+			    RETURN
+			        CALCULATE (
+			            [<BASE_MEASURE>],
+			            ALLEXCEPT ( '<DATE_TABLE>', <FILTER_KEEP_COLUMNS> ),
+			            '<DATE_TABLE>'[Fiscal Year Number] = PreviousPeriod
+			        )
+			)
+		formatString: #,0
+		displayFolder: <DISPLAY_FOLDER>\To-date vs full prior
+		lineageTag: <LT_51>
+
+	/// <BASE_MEASURE> for the entire previous fiscal quarter, used as a benchmark for to-date measures. HASONEVALUE keeps it blank unless exactly one fiscal quarter is in context, because 'the previous fiscal quarter' is meaningless across a range.
+	measure '<MEASURE_PREFIX> PQC' =
+			IF (
+			    [ShowValueForDates] && HASONEVALUE ( '<DATE_TABLE>'[Fiscal Year Quarter Number] ),
+			    VAR PreviousPeriod = MAX ( '<DATE_TABLE>'[Fiscal Year Quarter Number] ) - 1
+			    RETURN
+			        CALCULATE (
+			            [<BASE_MEASURE>],
+			            ALLEXCEPT ( '<DATE_TABLE>', <FILTER_KEEP_COLUMNS> ),
+			            '<DATE_TABLE>'[Fiscal Year Quarter Number] = PreviousPeriod
+			        )
+			)
+		formatString: #,0
+		displayFolder: <DISPLAY_FOLDER>\To-date vs full prior
+		lineageTag: <LT_52>
+
+	/// <BASE_MEASURE> for the entire previous month, used as a benchmark for to-date measures. HASONEVALUE keeps it blank unless exactly one month is in context, because 'the previous month' is meaningless across a range.
+	measure '<MEASURE_PREFIX> PMC' =
+			IF (
+			    [ShowValueForDates] && HASONEVALUE ( <YEAR_MONTH_NUMBER_COLUMN> ),
+			    VAR PreviousPeriod = MAX ( <YEAR_MONTH_NUMBER_COLUMN> ) - 1
+			    RETURN
+			        CALCULATE (
+			            [<BASE_MEASURE>],
+			            ALLEXCEPT ( '<DATE_TABLE>', <FILTER_KEEP_COLUMNS> ),
+			            <YEAR_MONTH_NUMBER_COLUMN> = PreviousPeriod
+			        )
+			)
+		formatString: #,0
+		displayFolder: <DISPLAY_FOLDER>\To-date vs full prior
+		lineageTag: <LT_53>

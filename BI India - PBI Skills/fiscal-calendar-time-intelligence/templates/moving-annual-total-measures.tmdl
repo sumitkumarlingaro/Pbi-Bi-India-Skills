@@ -1,0 +1,77 @@
+	/// Moving annual total: <BASE_MEASURE> over the twelve months ending on the last day in context. Smooths seasonality without resetting at the fiscal year boundary the way a year-to-date does.
+	measure '<MEASURE_PREFIX> MAT' =
+			IF (
+			    [ShowValueForDates],
+			    VAR LastDayMAT = MAX ( '<DATE_TABLE>'[Sequential Day Number] )
+			    VAR FirstDayMAT = INT ( EDATE ( LastDayMAT + 1, -12 ) )
+			    RETURN
+			        CALCULATE (
+			            [<BASE_MEASURE>],
+			            ALLEXCEPT ( '<DATE_TABLE>', <FILTER_KEEP_COLUMNS> ),
+			            '<DATE_TABLE>'[Sequential Day Number] >= FirstDayMAT
+			                && '<DATE_TABLE>'[Sequential Day Number] <= LastDayMAT
+			        )
+			)
+		formatString: #,0
+		displayFolder: <DISPLAY_FOLDER>\Moving annual total
+		lineageTag: <LT_54>
+
+	/// Moving annual total over exactly 364 days, which is 52 whole weeks. Not a true year, but every day of the week is represented the same number of times, so it is the better choice for trend lines where weekday mix would otherwise distort the shape.
+	measure '<MEASURE_PREFIX> MAT 364' =
+			IF (
+			    [ShowValueForDates],
+			    VAR LastDayMAT = MAX ( '<DATE_TABLE>'[Sequential Day Number] )
+			    VAR FirstDayMAT = LastDayMAT - 363
+			    RETURN
+			        CALCULATE (
+			            [<BASE_MEASURE>],
+			            ALLEXCEPT ( '<DATE_TABLE>', <FILTER_KEEP_COLUMNS> ),
+			            '<DATE_TABLE>'[Sequential Day Number] >= FirstDayMAT
+			                && '<DATE_TABLE>'[Sequential Day Number] <= LastDayMAT
+			        )
+			)
+		formatString: #,0
+		displayFolder: <DISPLAY_FOLDER>\Moving annual total
+		lineageTag: <LT_55>
+
+	/// The moving annual total shifted back one year, used as the baseline for moving annual total growth. Expect unstable values in the first year of data, before a full twelve months has accumulated.
+	measure '<MEASURE_PREFIX> PYMAT' =
+			IF (
+			    [ShowValueForDates],
+			    VAR LastDayAvailable = MAX ( '<DATE_TABLE>'[Sequential Day Number] )
+			    VAR LastDayMAT = INT ( EDATE ( LastDayAvailable, -12 ) )
+			    VAR FirstDayMAT = INT ( EDATE ( LastDayAvailable + 1, -24 ) )
+			    RETURN
+			        CALCULATE (
+			            [<BASE_MEASURE>],
+			            ALLEXCEPT ( '<DATE_TABLE>', <FILTER_KEEP_COLUMNS> ),
+			            '<DATE_TABLE>'[Sequential Day Number] >= FirstDayMAT
+			                && '<DATE_TABLE>'[Sequential Day Number] <= LastDayMAT
+			        )
+			)
+		formatString: #,0
+		displayFolder: <DISPLAY_FOLDER>\Moving annual total
+		lineageTag: <LT_56>
+
+	/// Absolute change between the moving annual total and the same total one year earlier.
+	measure '<MEASURE_PREFIX> MATG' =
+			VAR ValueCurrentPeriod = [<MEASURE_PREFIX> MAT]
+			VAR ValuePreviousPeriod = [<MEASURE_PREFIX> PYMAT]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( ValueCurrentPeriod ) && NOT ISBLANK ( ValuePreviousPeriod ),
+			        ValueCurrentPeriod - ValuePreviousPeriod
+			    )
+		formatString: #,0
+		displayFolder: <DISPLAY_FOLDER>\Moving annual total
+		lineageTag: <LT_57>
+
+	/// Percentage change between the moving annual total and the same total one year earlier.
+	measure '<MEASURE_PREFIX> MATG %' =
+			DIVIDE (
+			    [<MEASURE_PREFIX> MATG],
+			    [<MEASURE_PREFIX> PYMAT]
+			)
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: <DISPLAY_FOLDER>\Moving annual total
+		lineageTag: <LT_58>
