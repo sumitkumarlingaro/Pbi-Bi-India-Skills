@@ -1,0 +1,3 @@
+	measure '<VALUE_MEASURE_NAME>' = <VALUE_MEASURE_DAX>
+		formatString: <VALUE_MEASURE_FORMAT>
+		lineageTag: <VALUE_MEASURE_LINEAGE_TAG>

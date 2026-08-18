@@ -1,0 +1,26 @@
+table Pages
+	lineageTag: <PAGES_TABLE_LINEAGE_TAG>
+
+	measure 'Pages Value' = SELECTEDVALUE('Pages'[Pages])
+		formatString: 0
+		lineageTag: <PAGES_MEASURE_LINEAGE_TAG>
+
+	column Pages
+		formatString: 0
+		lineageTag: <PAGES_COLUMN_LINEAGE_TAG>
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+	partition Pages = calculated
+		mode: import
+		source = GENERATESERIES(1, <MAX_PAGES>, 1)
+
+	annotation PBI_Id = <PAGES_PBI_ID>
+

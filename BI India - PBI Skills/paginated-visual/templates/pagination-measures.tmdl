@@ -1,0 +1,68 @@
+	measure '<RANK_MEASURE_NAME>' =
+			
+			RANKX(
+			    ALL('<FACT_TABLE>'[<DIMENSION_COLUMN>]),
+			    [<VALUE_MEASURE_NAME>]
+			)
+		formatString: 0
+		lineageTag: <RANK_MEASURE_LINEAGE_TAG>
+
+	measure 'Item Filter' = ```
+			
+			var _page = [Pages Value]
+			var _NumberOfItems = ItemsPerPage[ItemsPerPage Value]
+			
+			var _ItemRank = '<FACT_TABLE>'[<RANK_MEASURE_NAME>]
+			
+			var _ItemsFilteredTbl = 
+			FILTER(
+			    ALLSELECTED('<FACT_TABLE>'[<DIMENSION_COLUMN>]),
+			    _ItemRank > (_page - 1) * _NumberOfItems
+			    && _ItemRank <= (_page) * _NumberOfItems
+			)
+			
+			var _itemsShow = 
+			IF(
+			    SELECTEDVALUE('<FACT_TABLE>'[<DIMENSION_COLUMN>]) IN _ItemsFilteredTbl,
+			    1,
+			    0
+			)
+			
+			RETURN _itemsShow
+			
+			```
+		formatString: 0
+		lineageTag: <ITEM_FILTER_MEASURE_LINEAGE_TAG>
+
+	measure 'Page Filter' = ```
+			
+			
+			VAR _TotalItems = 
+			CALCULATE(
+			    DISTINCTCOUNT('<FACT_TABLE>'[<DIMENSION_COLUMN>]),
+			    ALL('<FACT_TABLE>')
+			)
+			
+			VAR _ItemsPerPage = ItemsPerPage[ItemsPerPage Value]
+			VAR _PagesToShow = 
+			ROUNDUP(
+			    DIVIDE(
+			        _TotalItems,
+			        _ItemsPerPage
+			    ),
+			    0
+			)
+			
+			VAR _PageFilter = 
+			IF(
+			    SELECTEDVALUE('Pages'[Pages]) <= _PagesToShow,
+			    1,
+			    0
+			)
+			
+			RETURN
+			    _PageFilter
+			
+			```
+		formatString: 0
+		lineageTag: <PAGE_FILTER_MEASURE_LINEAGE_TAG>

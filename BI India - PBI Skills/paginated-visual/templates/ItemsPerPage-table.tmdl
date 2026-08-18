@@ -1,0 +1,26 @@
+table ItemsPerPage
+	lineageTag: <ITEMS_PER_PAGE_TABLE_LINEAGE_TAG>
+
+	measure 'ItemsPerPage Value' = SELECTEDVALUE('ItemsPerPage'[ItemsPerPage], <DEFAULT_ITEMS_PER_PAGE>)
+		formatString: 0
+		lineageTag: <ITEMS_PER_PAGE_MEASURE_LINEAGE_TAG>
+
+	column ItemsPerPage
+		formatString: 0
+		lineageTag: <ITEMS_PER_PAGE_COLUMN_LINEAGE_TAG>
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+	partition ItemsPerPage = calculated
+		mode: import
+		source = GENERATESERIES(<ITEMS_PER_PAGE_MIN>, <ITEMS_PER_PAGE_MAX>, 1)
+
+	annotation PBI_Id = <ITEMS_PER_PAGE_PBI_ID>
+
