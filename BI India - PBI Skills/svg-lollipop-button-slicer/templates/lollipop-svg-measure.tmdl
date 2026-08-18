@@ -1,0 +1,71 @@
+	measure '<LOLLIPOP_MEASURE_NAME>' = ```
+			
+			
+			VAR _RawLabel = SELECTEDVALUE(<TABLE_NAME>[<DIMENSION_COLUMN>], "")
+			-- escape XML-reserved characters so member names like "A & B" cannot break the SVG
+			VAR _Label =
+			SUBSTITUTE(
+			    SUBSTITUTE(
+			        SUBSTITUTE(_RawLabel, "&", "&amp;"),
+			        "<", "&lt;"
+			    ),
+			    ">", "&gt;"
+			)
+			VAR _Value = [<VALUE_MEASURE_NAME>]
+			-- max across currently selected dimension members drives the scale
+			VAR _MaxValue = 
+			MAXX(
+			    SUMMARIZE(
+			        ALLSELECTED(<TABLE_NAME>),
+			        <TABLE_NAME>[<DIMENSION_COLUMN>] ,
+			        <SORT_COLUMN_GROUPBY>
+			        "Value", [<VALUE_MEASURE_NAME>]
+			    ),
+			    [Value]
+			)
+			
+			VAR _MinY = 30           -- top limit (circle center at highest value)
+			VAR _BaseY = 180         -- baseline Y
+			VAR _CircleR = IF(_Value > 0, 20, 0)
+			
+			-- Map value to Y position: higher value = lower Y number (higher on chart)
+			-- DIVIDE avoids NaN/Infinity coordinates when the max is 0 or blank
+			VAR _CYRaw = _BaseY - ( DIVIDE(_Value, _MaxValue) * (_BaseY - _MinY) )
+			-- clamp so the circle never dips below the baseline (small values) or above the top (negative/outlier scales)
+			VAR _CY = MAX(_MinY, MIN(_CYRaw, _BaseY - _CircleR))
+			-- stem top touches the circle bottom; the extra MIN makes it structurally impossible
+			-- for the stem to extend below the baseline (the "bar pointing down through the label" bug)
+			VAR _StemY2 = MIN(_CY + _CircleR, _BaseY)
+			-- integer-only coordinate text: ROUND + FORMAT "0" with an explicit en-US locale can never emit
+			-- a decimal or thousands separator, so invalid SVG lengths like r='20.' or cy='99,64'
+			-- (which silently drop the circle) are impossible by construction
+			VAR _CYText = FORMAT(ROUND(_CY, 0), "0", "en-US")
+			VAR _StemY2Text = FORMAT(ROUND(_StemY2, 0), "0", "en-US")
+			VAR _CircleRText = FORMAT(ROUND(_CircleR, 0), "0", "en-US")
+			VAR _ValueLabelYText = FORMAT(ROUND(_CY + 4, 0), "0", "en-US")
+			VAR _ValueLabel_Formatter =
+			SWITCH(
+			    TRUE(),
+			    _Value < 10000, "<CURRENCY_SYMBOL>,0",
+			    _Value < 100000, "<CURRENCY_SYMBOL>#,.0k",
+			    _Value < 1000000, "<CURRENCY_SYMBOL>#,.0k",
+			    _Value < 1000000000, "<CURRENCY_SYMBOL>#,,.0M",
+			    "<CURRENCY_SYMBOL>#,,,.0B"
+			)
+			
+			VAR _ValueLabel = FORMAT(_Value, _ValueLabel_Formatter)
+			
+			VAR _Color = "<LOLLIPOP_COLOR>"
+			
+			RETURN
+			"
+			data:image/svg+xml;utf8,
+			<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 200' width='100' height='200'>" &
+			  "<line x1='20' y1='180' x2='80' y2='180' stroke='#cccccc' stroke-width='0.5'/>" &
+			  "<line x1='50' y1='180' x2='50' y2='" & _StemY2Text & "' stroke='"& _Color &"' stroke-width='2'/>" &
+			  "<circle cx='50' cy='" & _CYText & "' r='"& _CircleRText &"' fill='"& _Color &"'/>" &
+			  IF(_CircleR > 0, "<text x='50' y='" & _ValueLabelYText & "' text-anchor='middle' fill='#ffffff' font-size='9' font-family='Segoe UI, sans-serif'>" & _ValueLabel & "</text>", "") &
+			  "<text x='50' y='196' text-anchor='middle' fill='#888888' font-size='12' font-family='Segoe UI, sans-serif'>" & _Label & "</text>" &
+			"</svg>"
+			```
+		lineageTag: <LINEAGE_TAG_LOLLIPOP>

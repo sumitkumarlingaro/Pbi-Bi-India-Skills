@@ -1,0 +1,9 @@
+	column <DIMENSION_COLUMN> = <DIMENSION_COLUMN_DAX>
+		dataType: <DIMENSION_DATA_TYPE>
+		lineageTag: <LINEAGE_TAG_DIMENSION>
+		summarizeBy: none
+		sortByColumn: <SORT_BY_COLUMN>
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
