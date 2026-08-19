@@ -1,0 +1,10 @@
+	/// Tooltip text for the SVG column chart: shows the current cell's share of its <LEVEL1_COLUMN> group and its share of the grand total of <BASE_MEASURE>, both as one-decimal percentages. Pattern source: column-chart-with-fill-patterns skill.
+	measure '<TOOLTIP_MEASURE>' = ```
+			
+			var __value = [<BASE_MEASURE>]
+			var __group_value = CALCULATE([<BASE_MEASURE>], REMOVEFILTERS('<DIM_TABLE>'[<LEVEL2_COLUMN>]))
+			var __total_value = CALCULATE([<BASE_MEASURE>], REMOVEFILTERS('<DIM_TABLE>'))
+			RETURN
+			"Percent of <LEVEL1_COLUMN>: " & FIXED(100 * DIVIDE(__value, __group_value, 0), 1) & "% | Percent of total: " & FIXED(100 * DIVIDE(__value, __total_value, 0), 1) & "%"
+			```
+		lineageTag: <LT_06>

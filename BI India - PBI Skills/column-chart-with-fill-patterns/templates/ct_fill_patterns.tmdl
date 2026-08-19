@@ -1,0 +1,46 @@
+table ct_fill_patterns
+	lineageTag: <LT_01>
+
+	column id
+		formatString: 0
+		lineageTag: <LT_02>
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [id]
+
+		annotation SummarizationSetBy = Automatic
+
+	column name
+		lineageTag: <LT_03>
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [name]
+		sortByColumn: id
+
+		annotation SummarizationSetBy = Automatic
+
+	column icon
+		lineageTag: <LT_04>
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [icon]
+		sortByColumn: id
+
+		annotation SummarizationSetBy = Automatic
+
+	partition ct_fill_patterns = calculated
+		mode: import
+		source =
+				
+				DATATABLE(
+				    "id", INTEGER,
+				    "name", STRING,
+				    "icon", STRING,
+				    {
+				        {0,"Fill","■"},
+				        {1,"No fill","▢"},
+				        {2,"Hatch left to right","▨"},
+				        {3,"Vertical lines", "▥"},
+				        {4,"Hatch right to left", "▧"}
+				    }
+				)

@@ -1,0 +1,56 @@
+	/// Renders one SVG column per matrix cell: a vertical bar for <BASE_MEASURE> normalized against the maximum of <BASE_MEASURE> across all '<DIM_TABLE>'[<LEVEL1_COLUMN>] members, with a value label on top and a fill pattern driven by the 'ct_fill_patterns' slicer selection (falls back to pattern <DEFAULT_PATTERN_ID> when nothing is selected). Pattern source: column-chart-with-fill-patterns skill.
+	measure '<SVG_MEASURE>' = ```
+			
+			var __pattern = SELECTEDVALUE('ct_fill_patterns'[id], <DEFAULT_PATTERN_ID>)
+			var __value = [<BASE_MEASURE>]
+			var __max_value =
+			CALCULATE(
+			    MAXX(DISTINCT('<DIM_TABLE>'[<LEVEL1_COLUMN>]), [<BASE_MEASURE>]),
+			    REMOVEFILTERS('<DIM_TABLE>')
+			)
+			
+			var __svg_h = <SVG_H>
+			var __svg_w = <SVG_W>
+			var __x = 7
+			var __y = 30 + __svg_h * (1 - DIVIDE(__value, __max_value, 0))
+			
+			var __bar_w = __svg_w - 2 * __x
+			var __bar_h = __svg_h - __y - 1.5
+			
+			var __label_y = 20
+			var __label_x = __svg_w / 2
+			
+			var __bar_color = <BAR_COLOR_EXPR>
+			var __svg_start = "data:image/svg+xml;charset=utf-8,"
+			var __svg =
+			"
+			<svg xmlns='http://www.w3.org/2000/svg' width='"&__svg_w&"' height='"&__svg_h&"'>
+			    <!-- Define the hatch patterns -->
+			        <defs>
+			            <pattern id='pat2' patternUnits='userSpaceOnUse' width='8' height='8'>
+			                <path d='M-2,2 l4,-4 M0,8 l8,-8 M6,10 l4,-4' stroke='" & __bar_color & "' stroke-width='1' fill='none'/>
+			            </pattern>
+			            <pattern id='pat3' patternUnits='userSpaceOnUse' width='7' height='8'>
+			                 <path d='M0,0 l0,8' stroke='"&__bar_color&"' stroke-width='3' />
+			            </pattern>
+			            <pattern id='pat4' patternUnits='userSpaceOnUse' width='8' height='8'>
+			                <path d='M10,2 l-4,-4 M8,8 l-8,-8 M2,10 l-4,-4' stroke='" & __bar_color & "' stroke-width='1' fill='none'/>
+			            </pattern>
+			        </defs>
+			    <!-- Background (Semi-transparent) -->
+			    <rect x='0' y='0' width='" & __svg_w & "' height='" & __svg_h & "' fill='" & __bar_color & "' fill-opacity='0.1'/>
+			    <!-- Bar -->
+			    <rect x='"&__x&"' y='"&__y&"' width='"&__bar_w&"' height='"&__bar_h&"' fill='"&
+			        SWITCH(__pattern, 0, __bar_color, 1, "none", 2, "url(#pat2)", 3, "url(#pat3)", 4, "url(#pat4)")
+			    &"' stroke='" & __bar_color & "' stroke-width='2'/>
+			    <!-- Value Label -->
+			    <text x='" & __label_x & "' y='" & __label_y & "' font-family='Segoe UI' font-weight='bold' font-size='16' text-anchor='middle' fill='"&__bar_color &"'>" & FORMAT(__value, "<VALUE_FORMAT>") & "</text>
+			    <!-- Bottom line -->
+			    <line x1='1' y1='"&__svg_h-1&"' x2='"&__svg_w - 1 &"' y2='"&__svg_h-1&"' stroke='"&__bar_color&"' stroke-width='2'/>
+			</svg>
+			"
+			RETURN
+			__svg_start & __svg
+			```
+		lineageTag: <LT_05>
+		dataCategory: ImageUrl

@@ -1,0 +1,10 @@
+{
+  "$schema": "<PBIR_PAGE_SCHEMA>",
+  "name": "<TOOLTIP_PAGE_ID>",
+  "displayName": "Tooltip",
+  "displayOption": "ActualSize",
+  "height": 30,
+  "width": 290,
+  "visibility": "HiddenInViewMode",
+  "type": "Tooltip"
+}
