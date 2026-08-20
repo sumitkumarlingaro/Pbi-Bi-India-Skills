@@ -1,0 +1,161 @@
+table <GLOSSARY_TABLE>
+	lineageTag: <LT_01>
+
+	column 'Object Type'
+		lineageTag: <LT_02>
+		summarizeBy: none
+		sortByColumn: 'Type Order'
+		isNameInferred
+		sourceColumn: [Object Type]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Object
+		lineageTag: <LT_03>
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Object]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Home Table'
+		lineageTag: <LT_04>
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Home Table]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Folder
+		lineageTag: <LT_05>
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Folder]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category
+		lineageTag: <LT_06>
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Category]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Type / Format'
+		lineageTag: <LT_07>
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Type / Format]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Definition
+		lineageTag: <LT_08>
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Definition]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Status
+		lineageTag: <LT_09>
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Status]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Type Order'
+		isHidden
+		lineageTag: <LT_10>
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Type Order]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Refreshed At'
+		isHidden
+		lineageTag: <LT_11>
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Refreshed At]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition <GLOSSARY_TABLE> = calculated
+		mode: import
+		source =
+				VAR MeasureRows =
+				    SELECTCOLUMNS (
+				        FILTER ( INFO.VIEW.MEASURES (), NOT [IsHidden] ),
+				        "Object Type", "Measure",
+				        "Object", [Name],
+				        "Home Table", [Table],
+				        "Folder", SUBSTITUTE ( [DisplayFolder], "\", "/" ),
+				        "Type / Format", [FormatString],
+				        "Raw Description", [Description]
+				    )
+				VAR ColumnRows =
+				    SELECTCOLUMNS (
+				        FILTER (
+				            INFO.VIEW.COLUMNS (),
+				            NOT [IsHidden]
+				                && [DataCategory] <> "RowNumber"
+				                && [Type] <> "RowNumber"
+				                && [Table] <> "<GLOSSARY_TABLE>"
+				        ),
+				        "Object Type", "Column",
+				        "Object", [Name],
+				        "Home Table", [Table],
+				        "Folder", SUBSTITUTE ( [DisplayFolder], "\", "/" ),
+				        "Type / Format", [DataType],
+				        "Raw Description", [Description]
+				    )
+				VAR TableRows =
+				    SELECTCOLUMNS (
+				        FILTER ( INFO.VIEW.TABLES (), NOT [IsHidden] && [Name] <> "<GLOSSARY_TABLE>" ),
+				        "Object Type", "Table",
+				        "Object", [Name],
+				        "Home Table", [Name],
+				        "Folder", "",
+				        "Type / Format", "",
+				        "Raw Description", [Description]
+				    )
+				VAR AllRows =
+				    UNION ( MeasureRows, ColumnRows, TableRows )
+				VAR Enriched =
+				    ADDCOLUMNS (
+				        AllRows,
+				        "Status", IF ( LEN ( TRIM ( [Raw Description] ) ) = 0, "Not documented", "Documented" ),
+				        "Definition",
+				            IF (
+				                LEN ( TRIM ( [Raw Description] ) ) = 0,
+				                "Not documented yet.",
+				                [Raw Description]
+				            ),
+				        "Category",
+				            VAR f = [Folder]
+				            VAR p = FIND ( "/", f, 1, 0 )
+				            RETURN
+				                IF ( LEN ( f ) = 0, "(No folder)", IF ( p = 0, f, LEFT ( f, p - 1 ) ) ),
+				        "Type Order", SWITCH ( [Object Type], "Measure", 1, "Column", 2, "Table", 3, 9 ),
+				        "Refreshed At", NOW ()
+				    )
+				RETURN
+				    SELECTCOLUMNS (
+				        Enriched,
+				        "Object Type", [Object Type],
+				        "Object", [Object],
+				        "Home Table", [Home Table],
+				        "Folder", [Folder],
+				        "Category", [Category],
+				        "Type / Format", [Type / Format],
+				        "Definition", [Definition],
+				        "Status", [Status],
+				        "Type Order", [Type Order],
+				        "Refreshed At", [Refreshed At]
+				    )
+
+	annotation PBI_Id = <PBI_ID_TABLE>

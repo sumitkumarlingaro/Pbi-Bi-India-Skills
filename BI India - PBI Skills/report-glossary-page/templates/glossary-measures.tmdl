@@ -1,0 +1,50 @@
+// Append these four measures into <MEASURES_TABLE>.tmdl, as siblings of the
+// existing measures and BEFORE the hidden `column Value` / `partition` block.
+// Keep the tab indentation exactly as written.
+// The DescriptionHash annotations are consumed by the measure-description-generator
+// skill; leave them in place so a later DAX edit is reported as stale, not silently rotted.
+
+	/// How many model objects the glossary currently lists: counts rows of the <GLOSSARY_TABLE>
+	/// calculated table, which holds one row per visible measure, column and table.
+	/// Hidden objects, calculation items and the <GLOSSARY_TABLE> table itself are excluded, so
+	/// this is deliberately smaller than the model's true object count.
+	measure '<GLOSSARY_TABLE> Object Count' = COUNTROWS ( '<GLOSSARY_TABLE>' )
+		formatString: #,0
+		displayFolder: <MEASURE_FOLDER>
+		lineageTag: <LT_20>
+
+		annotation DescriptionHash = 7369dbcad089
+
+	/// How many listed objects carry a real description: counts <GLOSSARY_TABLE> rows whose Status
+	/// is Documented, wrapped in KEEPFILTERS so a Status slicer still narrows the result.
+	/// Returns blank rather than zero when the current selection contains no documented row.
+	measure '<GLOSSARY_TABLE> Documented Count' =
+			CALCULATE (
+			    COUNTROWS ( '<GLOSSARY_TABLE>' ),
+			    KEEPFILTERS ( '<GLOSSARY_TABLE>'[Status] = "Documented" )
+			)
+		formatString: #,0
+		displayFolder: <MEASURE_FOLDER>
+		lineageTag: <LT_21>
+
+		annotation DescriptionHash = a6a7d785f83f
+
+	/// Share of listed objects that have been documented: divides the documented count by
+	/// the total object count. Blank when nothing is in scope, and it responds to the page
+	/// slicers, so it reports coverage of the current selection rather than of the whole model.
+	measure '<GLOSSARY_TABLE> Coverage %' = DIVIDE ( [<GLOSSARY_TABLE> Documented Count], [<GLOSSARY_TABLE> Object Count] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: <MEASURE_FOLDER>
+		lineageTag: <LT_22>
+
+		annotation DescriptionHash = 86321b49d65b
+
+	/// When the glossary last picked up model metadata: returns the timestamp stamped into
+	/// every <GLOSSARY_TABLE> row while the calculated table was evaluated. It only advances on a
+	/// data refresh, so a description edited afterwards can be newer than this value.
+	measure '<GLOSSARY_TABLE> Refreshed At' = MAX ( '<GLOSSARY_TABLE>'[Refreshed At] )
+		formatString: dd mmm yyyy hh:nn
+		displayFolder: <MEASURE_FOLDER>
+		lineageTag: <LT_23>
+
+		annotation DescriptionHash = a384d5aa81f9
